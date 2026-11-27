@@ -245,9 +245,9 @@ class CoreLogicTest {
         assertNotNull("remote/version.json must exist", verFile)
         val ver = AppUpdateManager.parseVersionJson(verFile!!.readText(StandardCharsets.UTF_8))
         assertNotNull(ver)
-        assertEquals(3, ver!!.versionCode)
-        assertEquals("3.0.0", ver.versionName)
-        assertTrue(ver.apkUrl.contains("releases/download/v3.0.0/LichGiaDinhWidget-v3.0.0.apk"))
+        assertEquals(4, ver!!.versionCode)
+        assertEquals("3.0.1", ver.versionName)
+        assertTrue(ver.apkUrl.contains("releases/download/v3.0.1/LichGiaDinhWidget-v3.0.1.apk"))
 
         // Also test remote JSON football feed parsing
         val now = System.currentTimeMillis()

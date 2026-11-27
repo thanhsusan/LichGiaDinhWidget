@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/main_root"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:background="#0F141D"
@@ -7,13 +8,14 @@
 
     <!-- Top App Bar -->
     <LinearLayout
+        android:id="@+id/header_bar"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:background="#151C28"
         android:gravity="center_vertical"
         android:orientation="horizontal"
         android:paddingStart="18dp"
-        android:paddingTop="14dp"
+        android:paddingTop="12dp"
         android:paddingEnd="18dp"
         android:paddingBottom="12dp">
 
@@ -988,6 +990,14 @@
                             android:paddingEnd="10dp" />
                     </LinearLayout>
 
+                    <TextView
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="4dp"
+                        android:text="Chọn 'Tắt tự động' nếu chỉ muốn giữ cố định 1 ảnh đã chọn trên Widget (tự đổi chỉ khi bạn bấm chọn ảnh khác)."
+                        android:textColor="#8E9DB2"
+                        android:textSize="11.5sp" />
+
                     <LinearLayout
                         android:id="@+id/container_slides_grid"
                         android:layout_width="match_parent"
@@ -1118,15 +1128,16 @@
 
     <!-- Bottom Tab Bar -->
     <LinearLayout
+        android:id="@+id/bottom_nav_bar"
         android:layout_width="match_parent"
-        android:layout_height="56dp"
+        android:layout_height="wrap_content"
         android:background="#151C28"
         android:orientation="horizontal">
 
         <Button
             android:id="@+id/nav_display"
             android:layout_width="0dp"
-            android:layout_height="match_parent"
+            android:layout_height="52dp"
             android:layout_weight="1"
             android:background="@android:color/transparent"
             android:text="Hiển thị"
@@ -1138,7 +1149,7 @@
         <Button
             android:id="@+id/nav_memorials"
             android:layout_width="0dp"
-            android:layout_height="match_parent"
+            android:layout_height="52dp"
             android:layout_weight="1"
             android:background="@android:color/transparent"
             android:text="Lịch Giỗ"
@@ -1149,7 +1160,7 @@
         <Button
             android:id="@+id/nav_football"
             android:layout_width="0dp"
-            android:layout_height="match_parent"
+            android:layout_height="52dp"
             android:layout_weight="1"
             android:background="@android:color/transparent"
             android:text="Bóng Đá"
@@ -1160,7 +1171,7 @@
         <Button
             android:id="@+id/nav_photos"
             android:layout_width="0dp"
-            android:layout_height="match_parent"
+            android:layout_height="52dp"
             android:layout_weight="1"
             android:background="@android:color/transparent"
             android:text="Ảnh &amp; QR"

@@ -8,6 +8,8 @@ import android.widget.Button
 import android.widget.ImageView
 import android.widget.TextView
 import androidx.appcompat.app.AppCompatActivity
+import androidx.core.view.ViewCompat
+import androidx.core.view.WindowInsetsCompat
 import com.lichgiadinh.widget.R
 import com.lichgiadinh.widget.core.ImageFrameHelper
 
@@ -37,7 +39,20 @@ class QrOverlayActivity : AppCompatActivity() {
             tvEmpty.visibility = View.VISIBLE
         }
 
-        findViewById<View>(R.id.overlay_backdrop).setOnClickListener { finish() }
+        val backdrop = findViewById<View>(R.id.overlay_backdrop)
+        val bLeft = backdrop.paddingLeft
+        val bTop = backdrop.paddingTop
+        val bRight = backdrop.paddingRight
+        val bBottom = backdrop.paddingBottom
+        ViewCompat.setOnApplyWindowInsetsListener(backdrop) { v, windowInsets ->
+            val bars = windowInsets.getInsets(
+                WindowInsetsCompat.Type.systemBars() or WindowInsetsCompat.Type.displayCutout()
+            )
+            v.setPadding(bLeft + bars.left, bTop + bars.top, bRight + bars.right, bBottom + bars.bottom)
+            windowInsets
+        }
+
+        backdrop.setOnClickListener { finish() }
         findViewById<Button>(R.id.btn_close_qr).setOnClickListener { finish() }
         findViewById<Button>(R.id.btn_edit_qr).setOnClickListener {
             startActivity(

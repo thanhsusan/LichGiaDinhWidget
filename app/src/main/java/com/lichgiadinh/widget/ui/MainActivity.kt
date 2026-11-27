@@ -31,6 +31,9 @@ import android.widget.Toast
 import androidx.activity.result.PickVisualMediaRequest
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.appcompat.app.AppCompatActivity
+import androidx.core.view.ViewCompat
+import androidx.core.view.WindowInsetsCompat
+import androidx.core.view.WindowInsetsControllerCompat
 import androidx.lifecycle.lifecycleScope
 import com.lichgiadinh.widget.R
 import com.lichgiadinh.widget.core.AppPrefs
@@ -73,6 +76,7 @@ class MainActivity : AppCompatActivity() {
     private var appWidgetId = AppWidgetManager.INVALID_APPWIDGET_ID
     private var pendingUpdateInfo: RemoteVersionInfo? = null
     private var pendingInstallApkFile: File? = null
+    private var isBindingPhotosSpinner = false
 
     private val memorialWindowOptions = listOf(
         3 to "3 ngày",
@@ -88,12 +92,15 @@ class MainActivity : AppCompatActivity() {
     )
 
     private val intervalOptions = listOf(
+        1 to "1 phút",
+        2 to "2 phút",
+        3 to "3 phút",
         5 to "5 phút",
         15 to "15 phút",
         30 to "30 phút",
         60 to "1 giờ",
         180 to "3 giờ",
-        0 to "Thủ công"
+        0 to "Tắt tự động (giữ cố định 1 ảnh)"
     )
 
     private val importDocLauncher = registerForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
@@ -159,6 +166,7 @@ class MainActivity : AppCompatActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_main)
+        applySystemBarInsets()
         prefs = AppPrefs(this)
 
         appWidgetId = intent?.getIntExtra(
@@ -332,8 +340,8 @@ class MainActivity : AppCompatActivity() {
         }
 
         findViewById<CheckBox>(R.id.cb_show_memorials).isChecked = prefs.showMemorials
-        val memIdx = memorialWindowOptions.indexOfFirst { it.first == prefs.memorialWindowDays }.coerceAtLeast(1)
-        findViewById<Spinner>(R.id.sp_memorial_window).setSelection(memIdx)
+        val rawMemIdx = memorialWindowOptions.indexOfFirst { it.first == prefs.memorialWindowDays }
+        findViewById<Spinner>(R.id.sp_memorial_window).setSelection(if (rawMemIdx >= 0) rawMemIdx else 1, false)
 
         findViewById<CheckBox>(R.id.cb_show_football).isChecked = prefs.showFootball
         val groups = prefs.enabledFootballGroups
@@ -342,8 +350,8 @@ class MainActivity : AppCompatActivity() {
         findViewById<CheckBox>(R.id.cb_grp_epl).isChecked = "EPL" in groups
         findViewById<CheckBox>(R.id.cb_grp_hot).isChecked = "HOT" in groups
 
-        val matchCountIdx = compactMatchesOptions.indexOfFirst { it.first == prefs.compactMaxMatches }.coerceAtLeast(2)
-        findViewById<Spinner>(R.id.sp_compact_matches).setSelection(matchCountIdx)
+        val rawMatchIdx = compactMatchesOptions.indexOfFirst { it.first == prefs.compactMaxMatches }
+        findViewById<Spinner>(R.id.sp_compact_matches).setSelection(if (rawMatchIdx >= 0) rawMatchIdx else 2, false)
         findViewById<CheckBox>(R.id.cb_show_channel).isChecked = prefs.showMatchChannel
         findViewById<EditText>(R.id.et_fav_teams).setText(prefs.favoriteTeams)
 
@@ -1095,10 +1103,14 @@ class MainActivity : AppCompatActivity() {
         spInterval.onItemSelectedListener = object : AdapterView.OnItemSelectedListener {
             override fun onItemSelected(parent: AdapterView<*>?, view: View?, position: Int, id: Long) {
                 if (view is TextView) view.setTextColor(Color.WHITE)
-                val minutes = intervalOptions[position].first
+                if (isBindingPhotosSpinner) return
+                val (minutes, label) = intervalOptions[position]
                 if (prefs.slideIntervalMinutes != minutes) {
                     prefs.slideIntervalMinutes = minutes
                     WidgetScheduler.scheduleAll(this@MainActivity)
+                    val msg = if (minutes == 0) "Đã tắt tự chuyển slide (giữ cố định 1 ảnh)"
+                    else "Đã đặt tự chuyển ảnh mỗi $label"
+                    toast(msg)
                 }
             }
 
@@ -1136,8 +1148,11 @@ class MainActivity : AppCompatActivity() {
     }
 
     private fun renderPhotosTab() {
-        val idx = intervalOptions.indexOfFirst { it.first == prefs.slideIntervalMinutes }.coerceAtLeast(1)
-        findViewById<Spinner>(R.id.sp_slide_interval).setSelection(idx)
+        val rawIdx = intervalOptions.indexOfFirst { it.first == prefs.slideIntervalMinutes }
+        val idx = if (rawIdx >= 0) rawIdx else intervalOptions.indexOfFirst { it.first == 15 }.coerceAtLeast(0)
+        isBindingPhotosSpinner = true
+        findViewById<Spinner>(R.id.sp_slide_interval).setSelection(idx, false)
+        findViewById<Spinner>(R.id.sp_slide_interval).post { isBindingPhotosSpinner = false }
 
         val grid = findViewById<LinearLayout>(R.id.container_slides_grid)
         grid.removeAllViews()
@@ -1262,6 +1277,37 @@ class MainActivity : AppCompatActivity() {
             tile.addView(tvBadge)
         }
         return tile
+    }
+
+    private fun applySystemBarInsets() {
+        val root = findViewById<View>(R.id.main_root)
+        val header = findViewById<View>(R.id.header_bar)
+        val footer = findViewById<View>(R.id.bottom_nav_bar)
+
+        val hLeft = header.paddingLeft
+        val hTop = header.paddingTop
+        val hRight = header.paddingRight
+        val hBottom = header.paddingBottom
+
+        val fLeft = footer.paddingLeft
+        val fTop = footer.paddingTop
+        val fRight = footer.paddingRight
+        val fBottom = footer.paddingBottom
+
+        WindowInsetsControllerCompat(window, window.decorView).apply {
+            isAppearanceLightStatusBars = false
+            isAppearanceLightNavigationBars = false
+        }
+
+        ViewCompat.setOnApplyWindowInsetsListener(root) { v, windowInsets ->
+            val bars = windowInsets.getInsets(
+                WindowInsetsCompat.Type.systemBars() or WindowInsetsCompat.Type.displayCutout()
+            )
+            v.setPadding(bars.left, 0, bars.right, 0)
+            header.setPadding(hLeft, hTop + bars.top, hRight, hBottom)
+            footer.setPadding(fLeft, fTop, fRight, fBottom + bars.bottom)
+            windowInsets
+        }
     }
 
     private fun whiteTextSpinnerListener() = object : AdapterView.OnItemSelectedListener {

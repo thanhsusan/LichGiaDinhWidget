@@ -1,7 +1,7 @@
 {
-  "versionCode": 3,
-  "versionName": "3.0.0",
-  "apkUrl": "https://github.com/thanhsusan/LichGiaDinhWidget/releases/download/v3.0.0/LichGiaDinhWidget-v3.0.0.apk",
-  "releaseNotes": "v3.0.0: Ký APK cố định, hỗ trợ Remote Config qua GitHub và Tự cập nhật 1 chạm trong app.",
+  "versionCode": 4,
+  "versionName": "3.0.1",
+  "apkUrl": "https://github.com/thanhsusan/LichGiaDinhWidget/releases/download/v3.0.1/LichGiaDinhWidget-v3.0.1.apk",
+  "releaseNotes": "v3.0.1: Sửa lỗi nhảy chu kỳ slide về 15 phút, thêm tùy chọn 1/2/3 phút, làm rõ chế độ tắt tự động (giữ 1 ảnh cố định), và cân chỉnh header/footer không đè thanh trạng thái & điều hướng Android 15.",
   "mandatory": false
 }

@@ -8,6 +8,9 @@ import android.widget.LinearLayout
 import android.widget.TextView
 import android.widget.Toast
 import androidx.appcompat.app.AppCompatActivity
+import androidx.core.view.ViewCompat
+import androidx.core.view.WindowInsetsCompat
+import androidx.core.view.WindowInsetsControllerCompat
 import androidx.lifecycle.lifecycleScope
 import com.lichgiadinh.widget.R
 import com.lichgiadinh.widget.core.AppPrefs
@@ -32,6 +35,7 @@ class WidgetDetailActivity : AppCompatActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_widget_detail)
+        applySystemBarInsets()
         prefs = AppPrefs(this)
 
         findViewById<Button>(R.id.btn_detail_close).setOnClickListener { finish() }
@@ -184,6 +188,32 @@ class WidgetDetailActivity : AppCompatActivity() {
             textSize = sizeSp
             if (bold) setTypeface(typeface, android.graphics.Typeface.BOLD)
             setPadding(0, padTop, 0, padTop)
+        }
+    }
+
+    private fun applySystemBarInsets() {
+        val root = findViewById<View>(R.id.detail_root)
+        val header = findViewById<View>(R.id.detail_header_bar)
+        val scroll = findViewById<View>(R.id.detail_scroll_view)
+
+        val hLeft = header.paddingLeft
+        val hTop = header.paddingTop
+        val hRight = header.paddingRight
+        val hBottom = header.paddingBottom
+
+        WindowInsetsControllerCompat(window, window.decorView).apply {
+            isAppearanceLightStatusBars = false
+            isAppearanceLightNavigationBars = false
+        }
+
+        ViewCompat.setOnApplyWindowInsetsListener(root) { v, windowInsets ->
+            val bars = windowInsets.getInsets(
+                WindowInsetsCompat.Type.systemBars() or WindowInsetsCompat.Type.displayCutout()
+            )
+            v.setPadding(bars.left, 0, bars.right, 0)
+            header.setPadding(hLeft, hTop + bars.top, hRight, hBottom)
+            scroll.setPadding(0, 0, 0, bars.bottom)
+            windowInsets
         }
     }
 }

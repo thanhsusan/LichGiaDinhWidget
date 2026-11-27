@@ -61,7 +61,7 @@ object WidgetScheduler {
             return
         }
         val triggerAt = System.currentTimeMillis() + intervalMinutes * 60_000L
-        alarmMgr.set(AlarmManager.RTC, triggerAt, pi)
+        alarmMgr.setAndAllowWhileIdle(AlarmManager.RTC, triggerAt, pi)
     }
 
     fun scheduleFootballSync(context: Context) {
