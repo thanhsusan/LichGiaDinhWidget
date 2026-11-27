@@ -1,0 +1,16 @@
+# Never commit signing keys, passwords, local SDK paths, or build outputs
+keystore/
+keystore.properties
+*.jks
+*.keystore
+local.properties
+.gradle/
+.kotlin/
+.idea/
+build/
+app/build/
+*.apk
+*.aab
+*.iml
+.DS_Store
+Thumbs.db

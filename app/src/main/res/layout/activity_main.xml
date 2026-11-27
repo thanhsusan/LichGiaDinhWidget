@@ -1,0 +1,1171 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="#0F141D"
+    android:orientation="vertical">
+
+    <!-- Top App Bar -->
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:background="#151C28"
+        android:gravity="center_vertical"
+        android:orientation="horizontal"
+        android:paddingStart="18dp"
+        android:paddingTop="14dp"
+        android:paddingEnd="18dp"
+        android:paddingBottom="12dp">
+
+        <LinearLayout
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:orientation="vertical">
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="Lịch Gia Đình • Cài đặt Widget"
+                android:textColor="#FFFFFF"
+                android:textSize="19sp"
+                android:textStyle="bold" />
+
+            <TextView
+                android:id="@+id/tv_header_today"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="Âm Dương • Kiêng Cữ • Giỗ • Bóng Đá • Khung Ảnh QR"
+                android:textColor="#9AA8BD"
+                android:textSize="12sp" />
+        </LinearLayout>
+    </LinearLayout>
+
+    <ScrollView
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1"
+        android:fillViewport="true">
+
+        <FrameLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:padding="15dp">
+
+            <!-- TAB 1: HIỂN THỊ & TÙY CHỈNH WIDGET -->
+            <LinearLayout
+                android:id="@+id/tab_display"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical">
+
+                <!-- Update Available Banner (hidden unless new version found) -->
+                <LinearLayout
+                    android:id="@+id/card_update_banner"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginBottom="12dp"
+                    android:background="@drawable/bg_btn_accent"
+                    android:gravity="center_vertical"
+                    android:orientation="horizontal"
+                    android:padding="13dp"
+                    android:visibility="gone">
+
+                    <LinearLayout
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:orientation="vertical"
+                        android:paddingEnd="8dp">
+
+                        <TextView
+                            android:id="@+id/tv_update_banner_title"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:text="Có bản cập nhật mới!"
+                            android:textColor="#141821"
+                            android:textSize="14sp"
+                            android:textStyle="bold" />
+
+                        <TextView
+                            android:id="@+id/tv_update_banner_notes"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="2dp"
+                            android:maxLines="2"
+                            android:textColor="#252E3D"
+                            android:textSize="12sp" />
+                    </LinearLayout>
+
+                    <Button
+                        android:id="@+id/btn_banner_update_now"
+                        android:layout_width="wrap_content"
+                        android:layout_height="38dp"
+                        android:background="@drawable/bg_btn_secondary"
+                        android:paddingStart="12dp"
+                        android:paddingEnd="12dp"
+                        android:text="Cập nhật"
+                        android:textAllCaps="false"
+                        android:textColor="#FFFFFF"
+                        android:textSize="12.5sp"
+                        android:textStyle="bold" />
+                </LinearLayout>
+
+                <!-- Quick Pin & Preview Card -->
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:background="@drawable/bg_card_dark"
+                    android:orientation="vertical"
+                    android:padding="15dp">
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="GHIM WIDGET RA MÀN HÌNH CHÍNH"
+                        android:textColor="#FFA73B"
+                        android:textSize="11sp"
+                        android:textStyle="bold" />
+
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="10dp"
+                        android:orientation="horizontal">
+
+                        <Button
+                            android:id="@+id/btn_pin_compact"
+                            android:layout_width="0dp"
+                            android:layout_height="42dp"
+                            android:layout_marginEnd="6dp"
+                            android:layout_weight="1.2"
+                            android:background="@drawable/bg_btn_accent"
+                            android:text="Ghim Widget 4×2"
+                            android:textAllCaps="false"
+                            android:textColor="#141821"
+                            android:textSize="13sp"
+                            android:textStyle="bold" />
+
+                        <Button
+                            android:id="@+id/btn_pin_large"
+                            android:layout_width="0dp"
+                            android:layout_height="42dp"
+                            android:layout_marginEnd="6dp"
+                            android:layout_weight="1"
+                            android:background="@drawable/bg_btn_secondary"
+                            android:text="Ghim 4×4"
+                            android:textAllCaps="false"
+                            android:textColor="#FFFFFF"
+                            android:textSize="13sp" />
+
+                        <Button
+                            android:id="@+id/btn_refresh_widget"
+                            android:layout_width="0dp"
+                            android:layout_height="42dp"
+                            android:layout_weight="0.9"
+                            android:background="@drawable/bg_btn_secondary"
+                            android:text="Cập nhật"
+                            android:textAllCaps="false"
+                            android:textColor="#FFFFFF"
+                            android:textSize="13sp" />
+                    </LinearLayout>
+                </LinearLayout>
+
+                <!-- Card: Kiêng Cữ -->
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="12dp"
+                    android:background="@drawable/bg_card_dark"
+                    android:orientation="vertical"
+                    android:padding="15dp">
+
+                    <CheckBox
+                        android:id="@+id/cb_show_kieng_cu"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:buttonTint="#FFA73B"
+                        android:text="Hiện Ngày Kiêng Cữ (chỉ hiện vào ngày có sự kiện)"
+                        android:textColor="#FFFFFF"
+                        android:textSize="14sp"
+                        android:textStyle="bold" />
+
+                    <CheckBox
+                        android:id="@+id/cb_via_phat"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginStart="16dp"
+                        android:buttonTint="#FFA73B"
+                        android:text="🔴 Vía Phật / Bồ Tát"
+                        android:textColor="#D5DFED"
+                        android:textSize="13sp" />
+
+                    <CheckBox
+                        android:id="@+id/cb_thap_trai"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginStart="16dp"
+                        android:buttonTint="#FFA73B"
+                        android:text="🟡 Ngày Thập trai giới"
+                        android:textColor="#D5DFED"
+                        android:textSize="13sp" />
+
+                    <CheckBox
+                        android:id="@+id/cb_tho_khang"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginStart="16dp"
+                        android:buttonTint="#FFA73B"
+                        android:text="⚪ Thọ Khang Bảo Giám"
+                        android:textColor="#D5DFED"
+                        android:textSize="13sp" />
+
+                    <TextView
+                        android:id="@+id/tv_ics_status"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="6dp"
+                        android:text="Đang dùng lịch 2027 Đinh Mùi tích hợp sẵn"
+                        android:textColor="#8E9DB2"
+                        android:textSize="12sp" />
+
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="8dp"
+                        android:orientation="horizontal">
+
+                        <Button
+                            android:id="@+id/btn_import_ics"
+                            android:layout_width="0dp"
+                            android:layout_height="38dp"
+                            android:layout_marginEnd="6dp"
+                            android:layout_weight="1.2"
+                            android:background="@drawable/bg_btn_secondary"
+                            android:text="Nhập file .ics khác"
+                            android:textAllCaps="false"
+                            android:textColor="#FFFFFF"
+                            android:textSize="12.5sp" />
+
+                        <Button
+                            android:id="@+id/btn_reset_ics"
+                            android:layout_width="0dp"
+                            android:layout_height="38dp"
+                            android:layout_weight="1"
+                            android:background="@drawable/bg_btn_secondary"
+                            android:text="Dùng lịch mặc định"
+                            android:textAllCaps="false"
+                            android:textColor="#FFA73B"
+                            android:textSize="12.5sp" />
+                    </LinearLayout>
+                </LinearLayout>
+
+                <!-- Card: Lịch Giỗ & Bóng Đá -->
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="12dp"
+                    android:background="@drawable/bg_card_dark"
+                    android:orientation="vertical"
+                    android:padding="15dp">
+
+                    <CheckBox
+                        android:id="@+id/cb_show_memorials"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:buttonTint="#FFA73B"
+                        android:text="Hiện Lịch Giỗ gia đình trên Widget"
+                        android:textColor="#FFFFFF"
+                        android:textSize="14sp"
+                        android:textStyle="bold" />
+
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginStart="16dp"
+                        android:layout_marginTop="4dp"
+                        android:gravity="center_vertical"
+                        android:orientation="horizontal">
+
+                        <TextView
+                            android:layout_width="0dp"
+                            android:layout_height="wrap_content"
+                            android:layout_weight="1"
+                            android:text="Chỉ báo trước trong vòng:"
+                            android:textColor="#D5DFED"
+                            android:textSize="13sp" />
+
+                        <Spinner
+                            android:id="@+id/sp_memorial_window"
+                            android:layout_width="wrap_content"
+                            android:layout_height="38dp"
+                            android:background="@drawable/bg_btn_secondary"
+                            android:paddingStart="10dp"
+                            android:paddingEnd="10dp" />
+                    </LinearLayout>
+
+                    <View
+                        android:layout_width="match_parent"
+                        android:layout_height="1dp"
+                        android:layout_marginTop="10dp"
+                        android:layout_marginBottom="10dp"
+                        android:background="#283447" />
+
+                    <CheckBox
+                        android:id="@+id/cb_show_football"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:buttonTint="#FFA73B"
+                        android:text="Hiện Bóng Đá hôm nay &amp; mai (bongda24h.vn)"
+                        android:textColor="#FFFFFF"
+                        android:textSize="14sp"
+                        android:textStyle="bold" />
+
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginStart="16dp"
+                        android:orientation="horizontal">
+
+                        <CheckBox
+                            android:id="@+id/cb_grp_vn_team"
+                            android:layout_width="0dp"
+                            android:layout_height="wrap_content"
+                            android:layout_weight="1"
+                            android:buttonTint="#FFA73B"
+                            android:text="Tuyển VN"
+                            android:textColor="#D5DFED"
+                            android:textSize="12.5sp" />
+
+                        <CheckBox
+                            android:id="@+id/cb_grp_vleague"
+                            android:layout_width="0dp"
+                            android:layout_height="wrap_content"
+                            android:layout_weight="1"
+                            android:buttonTint="#FFA73B"
+                            android:text="V-League"
+                            android:textColor="#D5DFED"
+                            android:textSize="12.5sp" />
+                    </LinearLayout>
+
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginStart="16dp"
+                        android:orientation="horizontal">
+
+                        <CheckBox
+                            android:id="@+id/cb_grp_epl"
+                            android:layout_width="0dp"
+                            android:layout_height="wrap_content"
+                            android:layout_weight="1"
+                            android:buttonTint="#FFA73B"
+                            android:text="Ngoại hạng Anh"
+                            android:textColor="#D5DFED"
+                            android:textSize="12.5sp" />
+
+                        <CheckBox
+                            android:id="@+id/cb_grp_hot"
+                            android:layout_width="0dp"
+                            android:layout_height="wrap_content"
+                            android:layout_weight="1"
+                            android:buttonTint="#FFA73B"
+                            android:text="Trận HOT / C1"
+                            android:textColor="#D5DFED"
+                            android:textSize="12.5sp" />
+                    </LinearLayout>
+
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginStart="16dp"
+                        android:layout_marginTop="4dp"
+                        android:gravity="center_vertical"
+                        android:orientation="horizontal">
+
+                        <TextView
+                            android:layout_width="0dp"
+                            android:layout_height="wrap_content"
+                            android:layout_weight="1"
+                            android:text="Số trận trên Widget gọn:"
+                            android:textColor="#D5DFED"
+                            android:textSize="13sp" />
+
+                        <Spinner
+                            android:id="@+id/sp_compact_matches"
+                            android:layout_width="wrap_content"
+                            android:layout_height="38dp"
+                            android:background="@drawable/bg_btn_secondary"
+                            android:paddingStart="10dp"
+                            android:paddingEnd="10dp" />
+                    </LinearLayout>
+
+                    <CheckBox
+                        android:id="@+id/cb_show_channel"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginStart="16dp"
+                        android:buttonTint="#FFA73B"
+                        android:text="Hiện kênh phát sóng (FPT, VTV5, TV360...)"
+                        android:textColor="#D5DFED"
+                        android:textSize="13sp" />
+
+                    <EditText
+                        android:id="@+id/et_fav_teams"
+                        android:layout_width="match_parent"
+                        android:layout_height="40dp"
+                        android:layout_marginTop="6dp"
+                        android:background="@drawable/bg_btn_secondary"
+                        android:hint="Lọc đội yêu thích (tùy chọn: Việt Nam, MU, Chelsea...)"
+                        android:paddingStart="12dp"
+                        android:paddingEnd="12dp"
+                        android:singleLine="true"
+                        android:textColor="#FFFFFF"
+                        android:textColorHint="#6F7E94"
+                        android:textSize="12.5sp" />
+                </LinearLayout>
+
+                <!-- Card: Thẩm mỹ & Bố cục -->
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="12dp"
+                    android:background="@drawable/bg_card_dark"
+                    android:orientation="vertical"
+                    android:padding="15dp">
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="THẨM MỸ WIDGET &amp; KHUNG ẢNH"
+                        android:textColor="#FFA73B"
+                        android:textSize="11sp"
+                        android:textStyle="bold" />
+
+                    <CheckBox
+                        android:id="@+id/cb_show_photo"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="6dp"
+                        android:buttonTint="#FFA73B"
+                        android:text="Hiện khung ảnh bo góc bên phải Widget"
+                        android:textColor="#FFFFFF"
+                        android:textSize="13.5sp"
+                        android:textStyle="bold" />
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="4dp"
+                        android:text="Kích thước khung ảnh:"
+                        android:textColor="#9AA8BD"
+                        android:textSize="12sp" />
+
+                    <RadioGroup
+                        android:id="@+id/rg_photo_size"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:orientation="horizontal">
+
+                        <RadioButton
+                            android:id="@+id/rb_size_small"
+                            android:layout_width="0dp"
+                            android:layout_height="wrap_content"
+                            android:layout_weight="1"
+                            android:buttonTint="#FFA73B"
+                            android:text="Nhỏ"
+                            android:textColor="#FFFFFF"
+                            android:textSize="13sp" />
+
+                        <RadioButton
+                            android:id="@+id/rb_size_medium"
+                            android:layout_width="0dp"
+                            android:layout_height="wrap_content"
+                            android:layout_weight="1"
+                            android:buttonTint="#FFA73B"
+                            android:text="Vừa"
+                            android:textColor="#FFFFFF"
+                            android:textSize="13sp" />
+
+                        <RadioButton
+                            android:id="@+id/rb_size_large"
+                            android:layout_width="0dp"
+                            android:layout_height="wrap_content"
+                            android:layout_weight="1"
+                            android:buttonTint="#FFA73B"
+                            android:text="Lớn"
+                            android:textColor="#FFFFFF"
+                            android:textSize="13sp" />
+                    </RadioGroup>
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="8dp"
+                        android:text="Màu nền kính mờ:"
+                        android:textColor="#9AA8BD"
+                        android:textSize="12sp" />
+
+                    <RadioGroup
+                        android:id="@+id/rg_theme"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="2dp">
+
+                        <RadioButton
+                            android:id="@+id/rb_theme_dark"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:buttonTint="#FFA73B"
+                            android:text="Kính mờ Tối (Dễ đọc trên mọi hình nền)"
+                            android:textColor="#FFFFFF"
+                            android:textSize="13sp" />
+
+                        <RadioButton
+                            android:id="@+id/rb_theme_light"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:buttonTint="#FFA73B"
+                            android:text="Kính mờ Sáng"
+                            android:textColor="#FFFFFF"
+                            android:textSize="13sp" />
+
+                        <RadioButton
+                            android:id="@+id/rb_theme_clear"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:buttonTint="#FFA73B"
+                            android:text="Trong suốt nhẹ"
+                            android:textColor="#FFFFFF"
+                            android:textSize="13sp" />
+
+                        <RadioButton
+                            android:id="@+id/rb_theme_navy"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:buttonTint="#FFA73B"
+                            android:text="Kính xanh Đêm (Navy)"
+                            android:textColor="#FFFFFF"
+                            android:textSize="13sp" />
+                    </RadioGroup>
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="8dp"
+                        android:text="Độ đậm nền kính:"
+                        android:textColor="#9AA8BD"
+                        android:textSize="12sp" />
+
+                    <RadioGroup
+                        android:id="@+id/rg_opacity"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:orientation="horizontal">
+
+                        <RadioButton
+                            android:id="@+id/rb_op_light"
+                            android:layout_width="0dp"
+                            android:layout_height="wrap_content"
+                            android:layout_weight="1"
+                            android:buttonTint="#FFA73B"
+                            android:text="Nhẹ"
+                            android:textColor="#FFFFFF"
+                            android:textSize="13sp" />
+
+                        <RadioButton
+                            android:id="@+id/rb_op_medium"
+                            android:layout_width="0dp"
+                            android:layout_height="wrap_content"
+                            android:layout_weight="1"
+                            android:buttonTint="#FFA73B"
+                            android:text="Vừa"
+                            android:textColor="#FFFFFF"
+                            android:textSize="13sp" />
+
+                        <RadioButton
+                            android:id="@+id/rb_op_strong"
+                            android:layout_width="0dp"
+                            android:layout_height="wrap_content"
+                            android:layout_weight="1"
+                            android:buttonTint="#FFA73B"
+                            android:text="Đậm"
+                            android:textColor="#FFFFFF"
+                            android:textSize="13sp" />
+                    </RadioGroup>
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="8dp"
+                        android:text="Cỡ chữ trên Widget:"
+                        android:textColor="#9AA8BD"
+                        android:textSize="12sp" />
+
+                    <RadioGroup
+                        android:id="@+id/rg_text_scale"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:orientation="horizontal">
+
+                        <RadioButton
+                            android:id="@+id/rb_scale_compact"
+                            android:layout_width="0dp"
+                            android:layout_height="wrap_content"
+                            android:layout_weight="1"
+                            android:buttonTint="#FFA73B"
+                            android:text="Nhỏ gọn"
+                            android:textColor="#FFFFFF"
+                            android:textSize="13sp" />
+
+                        <RadioButton
+                            android:id="@+id/rb_scale_normal"
+                            android:layout_width="0dp"
+                            android:layout_height="wrap_content"
+                            android:layout_weight="1"
+                            android:buttonTint="#FFA73B"
+                            android:text="Chuẩn"
+                            android:textColor="#FFFFFF"
+                            android:textSize="13sp" />
+
+                        <RadioButton
+                            android:id="@+id/rb_scale_large"
+                            android:layout_width="0dp"
+                            android:layout_height="wrap_content"
+                            android:layout_weight="1"
+                            android:buttonTint="#FFA73B"
+                            android:text="To rõ"
+                            android:textColor="#FFFFFF"
+                            android:textSize="13sp" />
+                    </RadioGroup>
+
+                    <Button
+                        android:id="@+id/btn_save_display"
+                        android:layout_width="match_parent"
+                        android:layout_height="46dp"
+                        android:layout_marginTop="12dp"
+                        android:background="@drawable/bg_btn_accent"
+                        android:text="Áp dụng &amp; Cập nhật Widget"
+                        android:textAllCaps="false"
+                        android:textColor="#141821"
+                        android:textSize="14sp"
+                        android:textStyle="bold" />
+                </LinearLayout>
+
+                <!-- Card: Remote Config & 1-Tap In-App Update -->
+                <LinearLayout
+                    android:id="@+id/card_remote_update"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="12dp"
+                    android:background="@drawable/bg_card_dark"
+                    android:orientation="vertical"
+                    android:padding="15dp">
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="CẬP NHẬT TỪ XA &amp; PHIÊN BẢN (GITHUB)"
+                        android:textColor="#FFA73B"
+                        android:textSize="11sp"
+                        android:textStyle="bold" />
+
+                    <TextView
+                        android:id="@+id/tv_app_version"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="6dp"
+                        android:text="Phiên bản hiện tại: v3.0.0"
+                        android:textColor="#FFFFFF"
+                        android:textSize="13.5sp"
+                        android:textStyle="bold" />
+
+                    <TextView
+                        android:id="@+id/tv_remote_status"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="3dp"
+                        android:text="Repo: thanhsusan/LichGiaDinhWidget"
+                        android:textColor="#8E9DB2"
+                        android:textSize="12sp" />
+
+                    <TextView
+                        android:id="@+id/tv_remote_announcement"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="6dp"
+                        android:textColor="#FFE082"
+                        android:textSize="12.5sp"
+                        android:visibility="gone" />
+
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="10dp"
+                        android:orientation="horizontal">
+
+                        <Button
+                            android:id="@+id/btn_sync_remote_config"
+                            android:layout_width="0dp"
+                            android:layout_height="42dp"
+                            android:layout_marginEnd="6dp"
+                            android:layout_weight="1"
+                            android:background="@drawable/bg_btn_secondary"
+                            android:text="☁ Đồng bộ cấu hình"
+                            android:textAllCaps="false"
+                            android:textColor="#FFFFFF"
+                            android:textSize="12.5sp" />
+
+                        <Button
+                            android:id="@+id/btn_check_update"
+                            android:layout_width="0dp"
+                            android:layout_height="42dp"
+                            android:layout_weight="1"
+                            android:background="@drawable/bg_btn_accent"
+                            android:text="⬇ Kiểm tra cập nhật"
+                            android:textAllCaps="false"
+                            android:textColor="#141821"
+                            android:textSize="12.5sp"
+                            android:textStyle="bold" />
+                    </LinearLayout>
+
+                    <Button
+                        android:id="@+id/btn_edit_remote_urls"
+                        android:layout_width="match_parent"
+                        android:layout_height="36dp"
+                        android:layout_marginTop="8dp"
+                        android:background="@drawable/bg_btn_secondary"
+                        android:text="⚙ Đổi đường dẫn GitHub (Config / Version)"
+                        android:textAllCaps="false"
+                        android:textColor="#9AA8BD"
+                        android:textSize="12sp" />
+                </LinearLayout>
+            </LinearLayout>
+
+            <!-- TAB 2: LỊCH GIỖ -->
+            <LinearLayout
+                android:id="@+id/tab_memorials"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical"
+                android:visibility="gone">
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="horizontal">
+
+                    <Button
+                        android:id="@+id/btn_add_memorial"
+                        android:layout_width="0dp"
+                        android:layout_height="44dp"
+                        android:layout_marginEnd="6dp"
+                        android:layout_weight="1"
+                        android:background="@drawable/bg_btn_accent"
+                        android:text="+ Thêm"
+                        android:textAllCaps="false"
+                        android:textColor="#141821"
+                        android:textSize="13sp"
+                        android:textStyle="bold" />
+
+                    <Button
+                        android:id="@+id/btn_import_doc"
+                        android:layout_width="0dp"
+                        android:layout_height="44dp"
+                        android:layout_marginEnd="6dp"
+                        android:layout_weight="1.4"
+                        android:background="@drawable/bg_btn_secondary"
+                        android:text="Nhập Word / Excel"
+                        android:textAllCaps="false"
+                        android:textColor="#FFFFFF"
+                        android:textSize="13sp" />
+
+                    <Button
+                        android:id="@+id/btn_export_sample"
+                        android:layout_width="0dp"
+                        android:layout_height="44dp"
+                        android:layout_weight="1.1"
+                        android:background="@drawable/bg_btn_secondary"
+                        android:text="File mẫu CSV"
+                        android:textAllCaps="false"
+                        android:textColor="#FFFFFF"
+                        android:textSize="13sp" />
+                </LinearLayout>
+
+                <TextView
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="10dp"
+                    android:text="Hỗ trợ file .docx (Word), .xlsx (Excel), .csv hoặc .txt. Widget chỉ tự hiện những ngày giỗ trong vòng số ngày đã cài (mặc định 7 ngày)."
+                    android:textColor="#8E9DB2"
+                    android:textSize="12sp" />
+
+                <LinearLayout
+                    android:id="@+id/container_memorials"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="10dp"
+                    android:orientation="vertical" />
+            </LinearLayout>
+
+            <!-- TAB 3: BÓNG ĐÁ -->
+            <LinearLayout
+                android:id="@+id/tab_football"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical"
+                android:visibility="gone">
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:background="@drawable/bg_card_dark"
+                    android:orientation="vertical"
+                    android:padding="14dp">
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="NGUỒN BONGDA24H.VN • HÔM NAY &amp; NGÀY MAI"
+                        android:textColor="#FFA73B"
+                        android:textSize="11sp"
+                        android:textStyle="bold" />
+
+                    <TextView
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="4dp"
+                        android:text="Ưu tiên: Tuyển VN → V-League → Ngoại hạng Anh → Trận HOT"
+                        android:textColor="#B8C4D6"
+                        android:textSize="12sp" />
+
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="10dp"
+                        android:orientation="horizontal">
+
+                        <Button
+                            android:id="@+id/btn_sync_football"
+                            android:layout_width="0dp"
+                            android:layout_height="44dp"
+                            android:layout_marginEnd="6dp"
+                            android:layout_weight="1.4"
+                            android:background="@drawable/bg_btn_accent"
+                            android:text="Cập nhật từ bongda24h.vn"
+                            android:textAllCaps="false"
+                            android:textColor="#141821"
+                            android:textSize="13sp"
+                            android:textStyle="bold" />
+
+                        <Button
+                            android:id="@+id/btn_add_match"
+                            android:layout_width="0dp"
+                            android:layout_height="44dp"
+                            android:layout_marginStart="6dp"
+                            android:layout_weight="0.9"
+                            android:background="@drawable/bg_btn_secondary"
+                            android:text="+ Thêm trận"
+                            android:textAllCaps="false"
+                            android:textColor="#FFFFFF"
+                            android:textSize="13sp" />
+                    </LinearLayout>
+
+                    <TextView
+                        android:id="@+id/tv_sync_status"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="8dp"
+                        android:text="Chưa đồng bộ"
+                        android:textColor="#8E9DB2"
+                        android:textSize="12sp" />
+                </LinearLayout>
+
+                <LinearLayout
+                    android:id="@+id/container_football"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="12dp"
+                    android:orientation="vertical" />
+            </LinearLayout>
+
+            <!-- TAB 4: ẢNH & QR TRỰC QUAN -->
+            <LinearLayout
+                android:id="@+id/tab_photos"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical"
+                android:visibility="gone">
+
+                <!-- Slideshow Grid Card -->
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:background="@drawable/bg_card_dark"
+                    android:orientation="vertical"
+                    android:padding="15dp">
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="ALBUM SLIDE ẢNH (MẶC ĐỊNH TRÊN WIDGET)"
+                        android:textColor="#FFA73B"
+                        android:textSize="11sp"
+                        android:textStyle="bold" />
+
+                    <TextView
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="4dp"
+                        android:text="Chọn nhanh nhiều ảnh từ Thư viện ảnh. Chạm vào ảnh bên dưới để đặt làm ảnh hiện tại."
+                        android:textColor="#8E9DB2"
+                        android:textSize="12sp" />
+
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="10dp"
+                        android:orientation="horizontal">
+
+                        <Button
+                            android:id="@+id/btn_pick_slides"
+                            android:layout_width="0dp"
+                            android:layout_height="44dp"
+                            android:layout_marginEnd="6dp"
+                            android:layout_weight="1.4"
+                            android:background="@drawable/bg_btn_accent"
+                            android:text="+ Chọn ảnh từ Thư viện"
+                            android:textAllCaps="false"
+                            android:textColor="#141821"
+                            android:textSize="13sp"
+                            android:textStyle="bold" />
+
+                        <Button
+                            android:id="@+id/btn_next_slide"
+                            android:layout_width="0dp"
+                            android:layout_height="44dp"
+                            android:layout_marginEnd="6dp"
+                            android:layout_weight="0.8"
+                            android:background="@drawable/bg_btn_secondary"
+                            android:text="Đổi ảnh"
+                            android:textAllCaps="false"
+                            android:textColor="#FFFFFF"
+                            android:textSize="12.5sp" />
+
+                        <Button
+                            android:id="@+id/btn_clear_slides"
+                            android:layout_width="0dp"
+                            android:layout_height="44dp"
+                            android:layout_weight="0.8"
+                            android:background="@drawable/bg_btn_secondary"
+                            android:text="Xóa hết"
+                            android:textAllCaps="false"
+                            android:textColor="#FF8A80"
+                            android:textSize="12.5sp" />
+                    </LinearLayout>
+
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="10dp"
+                        android:gravity="center_vertical"
+                        android:orientation="horizontal">
+
+                        <TextView
+                            android:layout_width="0dp"
+                            android:layout_height="wrap_content"
+                            android:layout_weight="1"
+                            android:text="Tự chuyển ảnh slide mỗi:"
+                            android:textColor="#D5DFED"
+                            android:textSize="13sp" />
+
+                        <Spinner
+                            android:id="@+id/sp_slide_interval"
+                            android:layout_width="wrap_content"
+                            android:layout_height="38dp"
+                            android:background="@drawable/bg_btn_secondary"
+                            android:paddingStart="10dp"
+                            android:paddingEnd="10dp" />
+                    </LinearLayout>
+
+                    <LinearLayout
+                        android:id="@+id/container_slides_grid"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="10dp"
+                        android:orientation="vertical" />
+                </LinearLayout>
+
+                <!-- QR / Featured Photo Card -->
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="12dp"
+                    android:background="@drawable/bg_card_dark"
+                    android:orientation="vertical"
+                    android:padding="15dp">
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="ẢNH MẶC ĐỊNH KHI ẤN VÀO Ô VUÔNG (QR BANK)"
+                        android:textColor="#FFA73B"
+                        android:textSize="11sp"
+                        android:textStyle="bold" />
+
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="10dp"
+                        android:gravity="center_vertical"
+                        android:orientation="horizontal">
+
+                        <ImageView
+                            android:id="@+id/iv_qr_preview"
+                            android:layout_width="96dp"
+                            android:layout_height="96dp"
+                            android:background="@drawable/bg_qr_card"
+                            android:contentDescription="Xem trước QR"
+                            android:padding="6dp"
+                            android:scaleType="fitCenter" />
+
+                        <LinearLayout
+                            android:layout_width="0dp"
+                            android:layout_height="wrap_content"
+                            android:layout_marginStart="12dp"
+                            android:layout_weight="1"
+                            android:orientation="vertical">
+
+                            <Button
+                                android:id="@+id/btn_pick_qr"
+                                android:layout_width="match_parent"
+                                android:layout_height="40dp"
+                                android:background="@drawable/bg_btn_accent"
+                                android:text="Chọn ảnh QR từ Thư viện"
+                                android:textAllCaps="false"
+                                android:textColor="#141821"
+                                android:textSize="13sp"
+                                android:textStyle="bold" />
+
+                            <LinearLayout
+                                android:layout_width="match_parent"
+                                android:layout_height="wrap_content"
+                                android:layout_marginTop="6dp"
+                                android:orientation="horizontal">
+
+                                <Button
+                                    android:id="@+id/btn_preview_qr"
+                                    android:layout_width="0dp"
+                                    android:layout_height="36dp"
+                                    android:layout_marginEnd="6dp"
+                                    android:layout_weight="1"
+                                    android:background="@drawable/bg_btn_secondary"
+                                    android:text="Xem thử"
+                                    android:textAllCaps="false"
+                                    android:textColor="#FFFFFF"
+                                    android:textSize="12sp" />
+
+                                <Button
+                                    android:id="@+id/btn_clear_qr"
+                                    android:layout_width="0dp"
+                                    android:layout_height="36dp"
+                                    android:layout_weight="1"
+                                    android:background="@drawable/bg_btn_secondary"
+                                    android:text="Xóa ảnh"
+                                    android:textAllCaps="false"
+                                    android:textColor="#FF8A80"
+                                    android:textSize="12sp" />
+                            </LinearLayout>
+                        </LinearLayout>
+                    </LinearLayout>
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="12dp"
+                        android:text="Khi bấm vào khung ảnh trên Widget:"
+                        android:textColor="#D5DFED"
+                        android:textSize="13sp" />
+
+                    <RadioGroup
+                        android:id="@+id/rg_tap_mode"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="4dp">
+
+                        <RadioButton
+                            android:id="@+id/rb_tap_popup"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:buttonTint="#FFA73B"
+                            android:text="Mở phóng to sáng rõ (quét QR nhanh)"
+                            android:textColor="#FFFFFF"
+                            android:textSize="13sp" />
+
+                        <RadioButton
+                            android:id="@+id/rb_tap_toggle"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:buttonTint="#FFA73B"
+                            android:text="Đổi trực tiếp ngay trong ô vuông Widget"
+                            android:textColor="#FFFFFF"
+                            android:textSize="13sp" />
+                    </RadioGroup>
+                </LinearLayout>
+            </LinearLayout>
+        </FrameLayout>
+    </ScrollView>
+
+    <!-- Bottom Tab Bar -->
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="56dp"
+        android:background="#151C28"
+        android:orientation="horizontal">
+
+        <Button
+            android:id="@+id/nav_display"
+            android:layout_width="0dp"
+            android:layout_height="match_parent"
+            android:layout_weight="1"
+            android:background="@android:color/transparent"
+            android:text="Hiển thị"
+            android:textAllCaps="false"
+            android:textColor="#FFA73B"
+            android:textSize="12.5sp"
+            android:textStyle="bold" />
+
+        <Button
+            android:id="@+id/nav_memorials"
+            android:layout_width="0dp"
+            android:layout_height="match_parent"
+            android:layout_weight="1"
+            android:background="@android:color/transparent"
+            android:text="Lịch Giỗ"
+            android:textAllCaps="false"
+            android:textColor="#9AA8BD"
+            android:textSize="12.5sp" />
+
+        <Button
+            android:id="@+id/nav_football"
+            android:layout_width="0dp"
+            android:layout_height="match_parent"
+            android:layout_weight="1"
+            android:background="@android:color/transparent"
+            android:text="Bóng Đá"
+            android:textAllCaps="false"
+            android:textColor="#9AA8BD"
+            android:textSize="12.5sp" />
+
+        <Button
+            android:id="@+id/nav_photos"
+            android:layout_width="0dp"
+            android:layout_height="match_parent"
+            android:layout_weight="1"
+            android:background="@android:color/transparent"
+            android:text="Ảnh &amp; QR"
+            android:textAllCaps="false"
+            android:textColor="#9AA8BD"
+            android:textSize="12.5sp" />
+    </LinearLayout>
+</LinearLayout>

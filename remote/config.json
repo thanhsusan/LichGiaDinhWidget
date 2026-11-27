@@ -1,0 +1,55 @@
+{
+  "configVersion": 1,
+  "updatedAt": "2026-11-27",
+  "bongda24hUrl": "https://bongda24h.vn/bong-da/lich-thi-dau.html",
+  "jsonFeedUrl": "",
+  "remoteIcsUrl": "https://raw.githubusercontent.com/thanhsusan/LichGiaDinhWidget/main/remote/lich_kieng_cu.ics",
+  "remoteIcsVersion": 1,
+  "announcement": "",
+  "vnTeamKeywords": [
+    "việt nam",
+    "vietnam",
+    "đt việt nam",
+    "tuyển việt nam",
+    "u23 việt nam",
+    "u22 việt nam"
+  ],
+  "vleagueLeagueIds": [25],
+  "eplLeagueIds": [1],
+  "hotLeagueKeywords": [
+    "champions league",
+    "cúp c1"
+  ],
+  "teamShortNames": {
+    "Nottingham Forest": "Nottm",
+    "Manchester United": "MU",
+    "Man United": "MU",
+    "Manchester City": "MC",
+    "Man City": "MC",
+    "Tottenham Hotspur": "Spurs",
+    "Tottenham": "Spurs",
+    "Wolverhampton Wanderers": "Wolves",
+    "Wolverhampton": "Wolves",
+    "Brighton & Hove Albion": "Brighton",
+    "Newcastle United": "Newcastle",
+    "Leeds United": "Leeds",
+    "Coventry City": "Coventry",
+    "Crystal Palace": "Palace",
+    "Aston Villa": "Villa",
+    "Paris Saint-Germain": "PSG",
+    "Real Madrid": "Real",
+    "Barcelona": "Barca",
+    "CA TP.HCM": "CA HCM",
+    "Thép Xanh Nam Định": "Nam Định",
+    "Việt Nam": "VN"
+  },
+  "channelShortNames": {
+    "FPT Play, TV360": "FPT/360",
+    "TV360, FPT Play": "360/FPT",
+    "FPT Play": "FPT",
+    "ON Football": "ON",
+    "ON Sports+": "ON+",
+    "ON Sports": "ON",
+    "HTV Thể Thao": "HTV"
+  }
+}

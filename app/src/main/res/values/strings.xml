@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Lịch Gia Đình</string>
+    <string name="widget_compact_name">Lịch Gia Đình • Gọn (4×2)</string>
+    <string name="widget_large_name">Lịch Gia Đình • Đầy đủ (4×4)</string>
+    <string name="widget_compact_desc">Âm dương lịch, lịch giỗ gần nhất, bóng đá tuần và khung ảnh/QR bo góc.</string>
+    <string name="widget_large_desc">Âm dương lịch, lịch giỗ sắp tới, lịch bóng đá trong tuần và khung ảnh/QR bo góc.</string>
+</resources>

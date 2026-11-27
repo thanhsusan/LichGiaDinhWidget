@@ -1,0 +1,189 @@
+package com.lichgiadinh.widget.ui
+
+import android.graphics.Color
+import android.os.Bundle
+import android.view.View
+import android.widget.Button
+import android.widget.LinearLayout
+import android.widget.TextView
+import android.widget.Toast
+import androidx.appcompat.app.AppCompatActivity
+import androidx.lifecycle.lifecycleScope
+import com.lichgiadinh.widget.R
+import com.lichgiadinh.widget.core.AppPrefs
+import com.lichgiadinh.widget.core.FootballRepository
+import com.lichgiadinh.widget.core.KiengCuRepository
+import com.lichgiadinh.widget.core.LunarCalendar
+import com.lichgiadinh.widget.widget.WidgetUpdater
+import kotlinx.coroutines.launch
+import java.text.SimpleDateFormat
+import java.util.Date
+import java.util.Locale
+import java.util.TimeZone
+
+/**
+ * Read-only detail view opened when tapping the Widget info area.
+ * Contains no Widget Settings UI (settings are only via App launcher or Widget long-press Edit).
+ */
+class WidgetDetailActivity : AppCompatActivity() {
+
+    private lateinit var prefs: AppPrefs
+
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        setContentView(R.layout.activity_widget_detail)
+        prefs = AppPrefs(this)
+
+        findViewById<Button>(R.id.btn_detail_close).setOnClickListener { finish() }
+        findViewById<Button>(R.id.btn_detail_sync).setOnClickListener { syncNow() }
+
+        renderAll()
+    }
+
+    private fun syncNow() {
+        if (!FootballRepository.isNetworkAvailable(this)) {
+            Toast.makeText(this, "Không có kết nối mạng", Toast.LENGTH_SHORT).show()
+            return
+        }
+        val btn = findViewById<Button>(R.id.btn_detail_sync)
+        btn.isEnabled = false
+        btn.text = "Đang tải..."
+        lifecycleScope.launch {
+            FootballRepository.syncMatches(this@WidgetDetailActivity, prefs)
+            WidgetUpdater.updateAllWidgets(this@WidgetDetailActivity)
+            btn.isEnabled = true
+            btn.text = "↻ Làm mới"
+            renderAll()
+            Toast.makeText(this@WidgetDetailActivity, "Đã cập nhật lịch bóng đá", Toast.LENGTH_SHORT).show()
+        }
+    }
+
+    private fun renderAll() {
+        val solar = LunarCalendar.todaySolarVN()
+        val lunar = LunarCalendar.convertSolar2Lunar(solar.day, solar.month, solar.year)
+        val weekday = LunarCalendar.getWeekdayName(solar)
+        val dayCanChi = LunarCalendar.getDayCanChi(solar)
+        val monthCanChi = LunarCalendar.getMonthCanChi(lunar.year, lunar.month)
+        val yearCanChi = LunarCalendar.getYearCanChi(lunar.year)
+
+        findViewById<TextView>(R.id.tv_detail_solar).text =
+            String.format(Locale.US, "%s, %02d/%02d/%04d", weekday, solar.day, solar.month, solar.year)
+        findViewById<TextView>(R.id.tv_detail_lunar).text =
+            String.format(
+                Locale.US,
+                "Âm lịch: %02d/%02d/%04d%s",
+                lunar.day, lunar.month, lunar.year, if (lunar.isLeap) " (Nhuận)" else ""
+            )
+        findViewById<TextView>(R.id.tv_detail_canchi).text =
+            "Ngày $dayCanChi • Tháng $monthCanChi • Năm $yearCanChi"
+
+        // Kiêng cữ
+        val todayKieng = KiengCuRepository.getEventForDate(this, solar, prefs)
+        val tvKiengToday = findViewById<TextView>(R.id.tv_detail_kieng_today)
+        val tvKiengDesc = findViewById<TextView>(R.id.tv_detail_kieng_desc)
+        if (todayKieng != null) {
+            tvKiengToday.text = todayKieng.summary
+            tvKiengToday.setTextColor(Color.parseColor("#FFD54F"))
+            tvKiengDesc.visibility = View.VISIBLE
+            tvKiengDesc.text = todayKieng.description
+        } else {
+            tvKiengToday.text = "Hôm nay là ngày bình thường"
+            tvKiengToday.setTextColor(Color.parseColor("#D5DFED"))
+            tvKiengDesc.visibility = View.GONE
+        }
+
+        val kiengContainer = findViewById<LinearLayout>(R.id.container_detail_kieng_upcoming)
+        kiengContainer.removeAllViews()
+        val upcomingKieng = KiengCuRepository.getUpcomingEvents(this, solar, 14, prefs)
+            .filter { (d, _) -> !(d.day == solar.day && d.month == solar.month && d.year == solar.year) }
+            .take(5)
+        if (upcomingKieng.isEmpty()) {
+            kiengContainer.addView(makeLine("Không có sự kiện trong 14 ngày tới", "#8E9DB2"))
+        } else {
+            for ((d, ev) in upcomingKieng) {
+                val l = LunarCalendar.convertSolar2Lunar(d.day, d.month, d.year)
+                val line = String.format(
+                    Locale.US,
+                    "%02d/%02d DL (%02d/%02d AL) — %s",
+                    d.day, d.month, l.day, l.month, ev.shortLabel
+                )
+                kiengContainer.addView(makeLine(line, "#E5ECF6"))
+            }
+        }
+
+        // Memorials
+        val memContainer = findViewById<LinearLayout>(R.id.container_detail_memorials)
+        memContainer.removeAllViews()
+        val memorials = LunarCalendar.getUpcomingMemorials(prefs.getMemorials(), solar)
+        if (memorials.isEmpty()) {
+            memContainer.addView(makeLine("Chưa có ngày giỗ gia đình nào.", "#8E9DB2"))
+        } else {
+            val window = prefs.memorialWindowDays
+            for (u in memorials.take(8)) {
+                val whenText = when (u.daysUntil) {
+                    0 -> "HÔM NAY"
+                    1 -> "Ngày mai"
+                    else -> "còn ${u.daysUntil} ngày"
+                }
+                val isSoon = u.daysUntil <= window
+                val prefix = if (isSoon) "🔔 " else "🕯 "
+                val color = if (isSoon) "#FFE082" else "#B8C4D6"
+                val line = String.format(
+                    Locale.US,
+                    "%s%s • %02d/%02d %s (%02d/%02d DL • %s)",
+                    prefix, u.event.name, u.event.day, u.event.month,
+                    if (u.event.isLunar) "AL" else "DL",
+                    u.nextSolarDate.day, u.nextSolarDate.month, whenText
+                )
+                memContainer.addView(makeLine(line, color, bold = isSoon))
+                if (u.event.note.isNotBlank()) {
+                    memContainer.addView(makeLine("    Ghi chú: ${u.event.note}", "#8E9DB2", sizeSp = 12f))
+                }
+            }
+        }
+
+        // Football
+        val lastSync = prefs.lastFootballSyncMillis
+        if (lastSync > 0L) {
+            val fmt = SimpleDateFormat("HH:mm dd/MM", Locale.US).apply {
+                timeZone = TimeZone.getTimeZone("Asia/Ho_Chi_Minh")
+            }
+            findViewById<TextView>(R.id.tv_detail_updated).text =
+                "Cập nhật bóng đá: ${fmt.format(Date(lastSync))} • Giữ Widget để chỉnh cài đặt"
+        }
+
+        val matchContainer = findViewById<LinearLayout>(R.id.container_detail_matches)
+        matchContainer.removeAllViews()
+        val matches = FootballRepository.getDisplayMatches(prefs)
+        if (matches.isEmpty()) {
+            matchContainer.addView(makeLine("Không có trận nào hôm nay và ngày mai. Bấm '↻ Làm mới' để tải từ bongda24h.vn.", "#8E9DB2"))
+        } else {
+            for (m in matches) {
+                val dt = FootballRepository.formatMatchDateTimeVN(m.kickoffMillis)
+                val statusStr = when (m.status) {
+                    "LIVE" -> " 🔴 LIVE ${m.scoreText}"
+                    "FINISHED" -> " (FT ${m.scoreText})"
+                    else -> ""
+                }
+                val ch = if (m.channel.isNotBlank()) " • Kênh: ${m.channel}" else ""
+                matchContainer.addView(
+                    makeLine("⚽ [${m.leagueLabel}] $dt$statusStr", "#FFA73B", bold = true, sizeSp = 12.5f)
+                )
+                matchContainer.addView(
+                    makeLine("    ${m.homeTeam} vs ${m.awayTeam}$ch", "#FFFFFF", sizeSp = 13.5f)
+                )
+            }
+        }
+    }
+
+    private fun makeLine(text: String, hexColor: String, bold: Boolean = false, sizeSp: Float = 13f): TextView {
+        val padTop = (3 * resources.displayMetrics.density).toInt()
+        return TextView(this).apply {
+            this.text = text
+            setTextColor(Color.parseColor(hexColor))
+            textSize = sizeSp
+            if (bold) setTypeface(typeface, android.graphics.Typeface.BOLD)
+            setPadding(0, padTop, 0, padTop)
+        }
+    }
+}

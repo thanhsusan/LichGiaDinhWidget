@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <style name="Theme.LichGiaDinh" parent="Theme.AppCompat.DayNight.NoActionBar">
+        <item name="android:windowBackground">#0F141D</item>
+        <item name="android:statusBarColor">#0F141D</item>
+        <item name="android:navigationBarColor">#0F141D</item>
+        <item name="colorPrimary">#FFA73B</item>
+        <item name="colorPrimaryDark">#0F141D</item>
+        <item name="colorAccent">#FFA73B</item>
+    </style>
+
+    <style name="Theme.LichGiaDinh.Overlay" parent="Theme.AppCompat.DayNight.NoActionBar">
+        <item name="android:windowIsTranslucent">true</item>
+        <item name="android:windowBackground">@android:color/transparent</item>
+        <item name="android:windowNoTitle">true</item>
+        <item name="android:backgroundDimEnabled">false</item>
+        <item name="android:statusBarColor">@android:color/transparent</item>
+    </style>
+</resources>

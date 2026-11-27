@@ -1,0 +1,7 @@
+{
+  "versionCode": 3,
+  "versionName": "3.0.0",
+  "apkUrl": "https://github.com/thanhsusan/LichGiaDinhWidget/releases/download/v3.0.0/LichGiaDinhWidget-v3.0.0.apk",
+  "releaseNotes": "v3.0.0: Ký APK cố định, hỗ trợ Remote Config qua GitHub và Tự cập nhật 1 chạm trong app.",
+  "mandatory": false
+}
