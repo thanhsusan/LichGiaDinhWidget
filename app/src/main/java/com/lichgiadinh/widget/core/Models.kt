@@ -15,13 +15,25 @@ data class LunarDate(
     val isLeap: Boolean = false
 )
 
+enum class EventCategory(val key: String, val icon: String, val label: String) {
+    GIO("gio", "🕯", "Giỗ"),
+    SINH_NHAT("sinh_nhat", "🎂", "Sinh nhật"),
+    KHAC("khac", "⭐", "Khác");
+
+    companion object {
+        fun fromKey(key: String?): EventCategory =
+            entries.firstOrNull { it.key == key } ?: GIO
+    }
+}
+
 data class MemorialEvent(
     val id: String = UUID.randomUUID().toString(),
     val name: String,
     val day: Int,
     val month: Int,
     val isLunar: Boolean = true,
-    val note: String = ""
+    val note: String = "",
+    val category: EventCategory = EventCategory.GIO
 )
 
 data class UpcomingMemorial(

@@ -120,7 +120,7 @@ class WidgetDetailActivity : AppCompatActivity() {
         memContainer.removeAllViews()
         val memorials = LunarCalendar.getUpcomingMemorials(prefs.getMemorials(), solar)
         if (memorials.isEmpty()) {
-            memContainer.addView(makeLine("Chưa có ngày giỗ gia đình nào.", "#8E9DB2"))
+            memContainer.addView(makeLine("Chưa có ngày đặc biệt nào.", "#8E9DB2"))
         } else {
             val window = prefs.memorialWindowDays
             for (u in memorials.take(8)) {
@@ -130,7 +130,7 @@ class WidgetDetailActivity : AppCompatActivity() {
                     else -> "còn ${u.daysUntil} ngày"
                 }
                 val isSoon = u.daysUntil <= window
-                val prefix = if (isSoon) "🔔 " else "🕯 "
+                val prefix = (if (isSoon) "🔔 " else "") + u.event.category.icon + " "
                 val color = if (isSoon) "#FFE082" else "#B8C4D6"
                 val line = String.format(
                     Locale.US,

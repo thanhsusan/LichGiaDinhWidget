@@ -276,7 +276,7 @@
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:buttonTint="#FFA73B"
-                        android:text="Hiện Lịch Giỗ gia đình trên Widget"
+                        android:text="Hiện Ngày đặc biệt (giỗ, sinh nhật) trên Widget"
                         android:textColor="#FFFFFF"
                         android:textSize="14sp"
                         android:textStyle="bold" />
@@ -788,7 +788,7 @@
                         android:layout_height="44dp"
                         android:layout_weight="1.1"
                         android:background="@drawable/bg_btn_secondary"
-                        android:text="File mẫu CSV"
+                        android:text="Xuất CSV"
                         android:textAllCaps="false"
                         android:textColor="#FFFFFF"
                         android:textSize="13sp" />
@@ -798,7 +798,7 @@
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="10dp"
-                    android:text="Hỗ trợ file .docx (Word), .xlsx (Excel), .csv hoặc .txt. Widget chỉ tự hiện những ngày giỗ trong vòng số ngày đã cài (mặc định 7 ngày)."
+                    android:text="Hỗ trợ file .docx (Word), .xlsx (Excel), .csv hoặc .txt. Giỗ tính theo âm lịch, sinh nhật theo dương lịch. Widget chỉ hiện những ngày trong vòng số ngày đã cài (mặc định 7 ngày). Mẹo: bấm Xuất CSV, sửa bằng Excel rồi Nhập lại."
                     android:textColor="#8E9DB2"
                     android:textSize="12sp" />
 
@@ -1152,7 +1152,7 @@
             android:layout_height="52dp"
             android:layout_weight="1"
             android:background="@android:color/transparent"
-            android:text="Lịch Giỗ"
+            android:text="Ngày ĐB"
             android:textAllCaps="false"
             android:textColor="#9AA8BD"
             android:textSize="12.5sp" />

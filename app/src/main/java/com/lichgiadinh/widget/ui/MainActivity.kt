@@ -39,6 +39,7 @@ import com.lichgiadinh.widget.R
 import com.lichgiadinh.widget.core.AppPrefs
 import com.lichgiadinh.widget.core.AppUpdateManager
 import com.lichgiadinh.widget.core.DocumentImporter
+import com.lichgiadinh.widget.core.EventCategory
 import com.lichgiadinh.widget.core.FootballMatch
 import com.lichgiadinh.widget.core.FootballRepository
 import com.lichgiadinh.widget.core.ImageFrameHelper
@@ -115,9 +116,9 @@ class MainActivity : AppCompatActivity() {
         if (uri != null) {
             try {
                 contentResolver.openOutputStream(uri)?.use { os ->
-                    os.write(DocumentImporter.buildSampleCsv().toByteArray(Charsets.UTF_8))
+                    os.write(DocumentImporter.buildCsv(prefs.getMemorials()).toByteArray(Charsets.UTF_8))
                 }
-                toast("Đã xuất file mẫu CSV thành công")
+                toast("Đã xuất danh sách Ngày ĐB ra CSV (mở bằng Excel để sửa, rồi Nhập lại)")
             } catch (e: Exception) {
                 toast("Không thể xuất file: ${e.message}")
             }
@@ -656,7 +657,7 @@ class MainActivity : AppCompatActivity() {
             )
         }
         findViewById<Button>(R.id.btn_export_sample).setOnClickListener {
-            exportCsvLauncher.launch("lich_gio_gia_dinh_mau.csv")
+            exportCsvLauncher.launch("ngay_dac_biet.csv")
         }
     }
 
@@ -665,7 +666,7 @@ class MainActivity : AppCompatActivity() {
         container.removeAllViews()
         val list = LunarCalendar.getUpcomingMemorials(prefs.getMemorials())
         if (list.isEmpty()) {
-            container.addView(makeEmptyText("Chưa có ngày giỗ nào. Bấm '+ Thêm' hoặc 'Nhập Word / Excel'."))
+            container.addView(makeEmptyText("Chưa có ngày đặc biệt nào. Bấm '+ Thêm' hoặc 'Nhập Word / Excel'."))
             return
         }
         val window = prefs.memorialWindowDays
@@ -686,7 +687,7 @@ class MainActivity : AppCompatActivity() {
                 gravity = Gravity.CENTER_VERTICAL
             }
             val tvName = TextView(this).apply {
-                text = "🕯 ${item.event.name}"
+                text = "${item.event.category.icon} ${item.event.name}"
                 setTextColor(Color.WHITE)
                 textSize = 15f
                 setTypeface(typeface, android.graphics.Typeface.BOLD)
@@ -742,8 +743,16 @@ class MainActivity : AppCompatActivity() {
             setPadding(dp(20), dp(14), dp(20), dp(6))
         }
         val etName = EditText(this).apply {
-            hint = "Tên ngày giỗ (VD: Giỗ Ông Nội)"
+            hint = "Tên (VD: Giỗ Ông Nội / Kim Hương)"
             setText(existing?.name ?: "")
+        }
+        val spCat = Spinner(this).apply {
+            adapter = ArrayAdapter(
+                this@MainActivity,
+                android.R.layout.simple_spinner_dropdown_item,
+                EventCategory.entries.map { "${it.icon} ${it.label}" }
+            )
+            setSelection(EventCategory.entries.indexOf(existing?.category ?: EventCategory.GIO))
         }
         val dateRow = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL }
         val etDay = EditText(this).apply {
@@ -765,18 +774,28 @@ class MainActivity : AppCompatActivity() {
             text = "Tính theo Âm lịch"
             isChecked = existing?.isLunar ?: true
         }
+        spCat.onItemSelectedListener = object : AdapterView.OnItemSelectedListener {
+            override fun onItemSelected(parent: AdapterView<*>?, view: View?, position: Int, id: Long) {
+                if (existing == null) {
+                    cbLunar.isChecked = EventCategory.entries[position] != EventCategory.SINH_NHAT
+                }
+            }
+
+            override fun onNothingSelected(parent: AdapterView<*>?) {}
+        }
         val etNote = EditText(this).apply {
             hint = "Ghi chú (tùy chọn)"
             setText(existing?.note ?: "")
         }
 
+        layout.addView(spCat)
         layout.addView(etName)
         layout.addView(dateRow)
         layout.addView(cbLunar)
         layout.addView(etNote)
 
         val builder = AlertDialog.Builder(this)
-            .setTitle(if (existing == null) "Thêm ngày giỗ" else "Sửa ngày giỗ")
+            .setTitle(if (existing == null) "Thêm ngày đặc biệt" else "Sửa ngày đặc biệt")
             .setView(layout)
             .setPositiveButton("Lưu") { _, _ ->
                 val name = etName.text.toString().trim()
@@ -793,6 +812,7 @@ class MainActivity : AppCompatActivity() {
                     day = day,
                     month = month,
                     isLunar = cbLunar.isChecked,
+                    category = EventCategory.entries[spCat.selectedItemPosition],
                     note = etNote.text.toString().trim()
                 )
                 if (existing == null) {
@@ -831,32 +851,32 @@ class MainActivity : AppCompatActivity() {
             withContext(Dispatchers.Main) {
                 if (parsed.isEmpty()) {
                     AlertDialog.Builder(this@MainActivity)
-                        .setTitle("Không đọc được lịch giỗ")
-                        .setMessage("Không tìm thấy dòng ngày giỗ hợp lệ trong file '$fileName'.")
+                        .setTitle("Không đọc được Ngày ĐB")
+                        .setMessage("Không tìm thấy dòng ngày hợp lệ trong file '$fileName'.")
                         .setPositiveButton("Đóng", null)
                         .show()
                     return@withContext
                 }
 
                 val preview = parsed.take(6).joinToString("\n") {
-                    "• ${it.name} — ${it.day}/${it.month} ${if (it.isLunar) "AL" else "DL"}"
+                    "${it.category.icon} ${it.name} — ${it.day}/${it.month} ${if (it.isLunar) "AL" else "DL"}"
                 } + if (parsed.size > 6) "\n... và ${parsed.size - 6} mục khác" else ""
 
                 AlertDialog.Builder(this@MainActivity)
-                    .setTitle("Tìm thấy ${parsed.size} ngày giỗ")
+                    .setTitle("Tìm thấy ${parsed.size} mục")
                     .setMessage(preview)
                     .setPositiveButton("Thêm vào danh sách") { _, _ ->
                         val merged = prefs.getMemorials().toMutableList().apply { addAll(parsed) }
                         prefs.saveMemorials(merged)
                         renderMemorialsTab()
                         refreshWidgetsNow()
-                        toast("Đã thêm ${parsed.size} ngày giỗ")
+                        toast("Đã thêm ${parsed.size} mục")
                     }
                     .setNeutralButton("Thay thế danh sách") { _, _ ->
                         prefs.saveMemorials(parsed)
                         renderMemorialsTab()
                         refreshWidgetsNow()
-                        toast("Đã thay thế bằng ${parsed.size} ngày giỗ")
+                        toast("Đã thay thế bằng ${parsed.size} mục")
                     }
                     .setNegativeButton("Hủy", null)
                     .show()

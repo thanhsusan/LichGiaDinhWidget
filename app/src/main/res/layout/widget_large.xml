@@ -131,7 +131,7 @@
                 android:layout_height="wrap_content"
                 android:ellipsize="end"
                 android:maxLines="2"
-                android:text="Ngày bình thường • Không có lịch giỗ gần"
+                android:text="Ngày bình thường • Không có ngày đặc biệt gần"
                 android:textColor="#A8FFFFFF"
                 android:textSize="11.5sp"
                 android:visibility="gone" />

@@ -192,7 +192,7 @@
                 <TextView
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:text="LỊCH GIỖ GIA ĐÌNH"
+                    android:text="NGÀY ĐẶC BIỆT (GIỖ • SINH NHẬT)"
                     android:textColor="#FFA73B"
                     android:textSize="11sp"
                     android:textStyle="bold" />

@@ -141,7 +141,7 @@ object WidgetUpdater {
             val m1 = state.upcomingMemorials.getOrNull(1)
             if (m0 != null) {
                 rv.setViewVisibility(R.id.tv_section_memorial, View.VISIBLE)
-                rv.setTextViewText(R.id.tv_section_memorial, "LỊCH GIỖ (${state.memorialWindowDays} NGÀY TỚI)")
+                rv.setTextViewText(R.id.tv_section_memorial, "NGÀY ĐẶC BIỆT (${state.memorialWindowDays} NGÀY TỚI)")
                 rv.setViewVisibility(R.id.tv_memorial_1, View.VISIBLE)
                 rv.setTextViewText(R.id.tv_memorial_1, formatMemorialCompact(m0))
             } else {
@@ -473,8 +473,8 @@ object WidgetUpdater {
         }
         return String.format(
             Locale.US,
-            "🕯 %s • %02d/%02d %s (%s)",
-            e.name, e.day, e.month, typeTag, whenText
+            "%s %s • %02d/%02d %s (%s)",
+            e.category.icon, e.name, e.day, e.month, typeTag, whenText
         )
     }
 }

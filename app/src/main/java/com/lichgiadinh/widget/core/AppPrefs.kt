@@ -11,15 +11,9 @@ class AppPrefs(context: Context) {
         context.applicationContext.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
 
     fun getMemorials(): List<MemorialEvent> {
+        migrateSeedV2()
         val raw = prefs.getString(KEY_MEMORIALS, null)
-        if (raw.isNullOrBlank()) {
-            if (!prefs.getBoolean(KEY_MEMORIALS_INITIALIZED, false)) {
-                val defaults = defaultSampleMemorials()
-                saveMemorials(defaults)
-                return defaults
-            }
-            return emptyList()
-        }
+        if (raw.isNullOrBlank()) return emptyList()
         return try {
             val arr = JSONArray(raw)
             buildList {
@@ -32,7 +26,8 @@ class AppPrefs(context: Context) {
                             day = o.optInt("day", 1).coerceIn(1, 31),
                             month = o.optInt("month", 1).coerceIn(1, 12),
                             isLunar = o.optBoolean("isLunar", true),
-                            note = o.optString("note", "")
+                            note = o.optString("note", ""),
+                            category = EventCategory.fromKey(o.optString("category", "gio"))
                         )
                     )
                 }
@@ -53,6 +48,7 @@ class AppPrefs(context: Context) {
                     put("month", item.month)
                     put("isLunar", item.isLunar)
                     put("note", item.note)
+                    put("category", item.category.key)
                 }
             )
         }
@@ -236,29 +232,46 @@ class AppPrefs(context: Context) {
         get() = prefs.getLong(KEY_LAST_UPDATE_CHECK, 0L)
         set(value) = prefs.edit().putLong(KEY_LAST_UPDATE_CHECK, value).apply()
 
-    private fun defaultSampleMemorials(): List<MemorialEvent> = listOf(
-        MemorialEvent(
-            id = "sample-1",
-            name = "Giỗ Ông Nội",
-            day = 22,
-            month = 10,
-            isLunar = true,
-            note = "Mẫu — chạm giữ Widget hoặc mở App để sửa/xóa"
-        ),
-        MemorialEvent(
-            id = "sample-2",
-            name = "Giỗ Bà Ngoại",
-            day = 15,
-            month = 7,
-            isLunar = true,
-            note = "Rằm tháng Bảy"
-        )
-    )
+    /**
+     * Chạy 1 lần: xóa dữ liệu mẫu cũ (sample-*) và nạp danh sách giỗ + sinh nhật gia đình.
+     * Không ghi đè các mục người dùng đã tự thêm.
+     */
+    private fun migrateSeedV2() {
+        if (prefs.getBoolean(KEY_SEED_V2, false)) return
+        val raw = prefs.getString(KEY_MEMORIALS, null)
+        val existing = if (raw.isNullOrBlank()) emptyList() else try {
+            val arr = JSONArray(raw)
+            buildList {
+                for (i in 0 until arr.length()) {
+                    val o = arr.getJSONObject(i)
+                    add(
+                        MemorialEvent(
+                            id = o.optString("id"),
+                            name = o.optString("name"),
+                            day = o.optInt("day", 1).coerceIn(1, 31),
+                            month = o.optInt("month", 1).coerceIn(1, 12),
+                            isLunar = o.optBoolean("isLunar", true),
+                            note = o.optString("note", ""),
+                            category = EventCategory.fromKey(o.optString("category", "gio"))
+                        )
+                    )
+                }
+            }
+        } catch (_: Exception) {
+            emptyList()
+        }
+        val kept = existing.filterNot { it.id.startsWith("sample-") }
+        val keptIds = kept.map { it.id }.toSet()
+        val merged = kept + SpecialDaysSeed.build().filter { it.id !in keptIds }
+        saveMemorials(merged)
+        prefs.edit().putBoolean(KEY_SEED_V2, true).apply()
+    }
 
     companion object {
         private const val PREFS_NAME = "lich_gia_dinh_prefs"
         private const val KEY_MEMORIALS = "memorials_json"
         private const val KEY_MEMORIALS_INITIALIZED = "memorials_initialized"
+        private const val KEY_SEED_V2 = "special_days_seed_v2"
         private const val KEY_FOOTBALL = "football_json"
         private const val KEY_LAST_SYNC = "last_football_sync"
 

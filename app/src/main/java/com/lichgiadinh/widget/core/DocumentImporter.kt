@@ -307,6 +307,7 @@ object DocumentImporter {
         }
 
         var isLunar = true
+        var category: EventCategory? = null
         val nameParts = mutableListOf<String>()
         val noteParts = mutableListOf<String>()
 
@@ -317,6 +318,11 @@ object DocumentImporter {
                 continue
             }
             val cell = working[i]
+            val catWord = parseCategoryWord(cell)
+            if (catWord != null) {
+                category = catWord
+                continue
+            }
             val flag = detectLunarFlag(cell)
             if (flag != null && cell.length <= 18) {
                 isLunar = flag
@@ -331,15 +337,44 @@ object DocumentImporter {
             }
         }
 
-        val name = nameParts.firstOrNull()?.takeIf { it.isNotBlank() } ?: return null
+        var name = nameParts.firstOrNull()?.takeIf { it.isNotBlank() } ?: return null
+        val explicitCalendar = working.any { detectLunarFlag(it) != null }
+        val finalCategory = category ?: detectCategoryFromText(name)
+        if (finalCategory == EventCategory.SINH_NHAT) {
+            name = stripBirthdayPrefix(name)
+            if (!explicitCalendar) isLunar = false
+        }
         return MemorialEvent(
             name = name,
             day = day,
             month = month,
             isLunar = isLunar,
-            note = noteParts.joinToString(" • ").trim()
+            note = noteParts.joinToString(" • ").trim(),
+            category = finalCategory
         )
     }
+
+    private fun parseCategoryWord(cell: String): EventCategory? {
+        return when (cell.trim().lowercase(Locale.ROOT)) {
+            "giỗ", "gio" -> EventCategory.GIO
+            "sinh nhật", "sinh nhat", "sn" -> EventCategory.SINH_NHAT
+            "khác", "khac" -> EventCategory.KHAC
+            else -> null
+        }
+    }
+
+    private fun detectCategoryFromText(text: String): EventCategory {
+        val l = text.lowercase(Locale.ROOT)
+        return when {
+            l.contains("sinh nhật") || l.contains("sinh nhat") || Regex("""^sn\s""").containsMatchIn(l) ->
+                EventCategory.SINH_NHAT
+            l.contains("giỗ") || l.contains("gio ") -> EventCategory.GIO
+            else -> EventCategory.GIO
+        }
+    }
+
+    private fun stripBirthdayPrefix(name: String): String =
+        name.replace(Regex("""(?i)^\s*(sinh nhật|sinh nhat|sn)\s+"""), "").trim().ifBlank { name }
 
     internal fun parseFreeTextLine(line: String): MemorialEvent? {
         val trimmed = line.trim()
@@ -368,19 +403,23 @@ object DocumentImporter {
         }
 
         if (day !in 1..31 || month !in 1..12) return null
-        val isLunar = detectLunarFlag(trimmed) ?: true
+        val lunarFlag = detectLunarFlag(trimmed)
 
         val withoutDate = (trimmed.substring(0, rangeToRemove.first) + " " +
             trimmed.substring(rangeToRemove.last + 1))
-        val name = cleanMemorialTitle(withoutDate)
+        var name = cleanMemorialTitle(withoutDate)
         if (name.isBlank()) return null
+
+        val category = detectCategoryFromText(name)
+        if (category == EventCategory.SINH_NHAT) name = stripBirthdayPrefix(name)
 
         return MemorialEvent(
             name = name,
             day = day,
             month = month,
-            isLunar = isLunar,
-            note = ""
+            isLunar = lunarFlag ?: (category != EventCategory.SINH_NHAT),
+            note = "",
+            category = category
         )
     }
 
@@ -400,9 +439,11 @@ object DocumentImporter {
 
     private fun detectLunarFlag(text: String): Boolean? {
         val l = text.lowercase(Locale.ROOT)
+        val solar = Regex("""dương\s+lịch|duong\s+lich|(?<![\p{L}])dl(?![\p{L}])""")
+        val lunar = Regex("""(?<![\p{L}])âm(?![\p{L}])|am\s+lich|(?<![\p{L}])(al|âl)(?![\p{L}])""")
         return when {
-            l.contains("dương") || l.contains("duong") || Regex("""\bdl\b""").containsMatchIn(l) -> false
-            l.contains("âm") || l.contains("am lich") || Regex("""\b(al|âl)\b""").containsMatchIn(l) -> true
+            solar.containsMatchIn(l) -> false
+            lunar.containsMatchIn(l) -> true
             else -> null
         }
     }
@@ -410,7 +451,7 @@ object DocumentImporter {
     private fun cleanMemorialTitle(raw: String): String {
         return raw
             .replace(Regex("""(?i)\b(âm lịch|am lich|dương lịch|duong lich|âl|al|dl)\b"""), "")
-            .replace(Regex("""(?i)\b(âm|dương)\b"""), "")
+            .replace(Regex("""(?i)(?<![\p{L}])âm(?![\p{L}])"""), "")
             .replace(Regex("""^[\s\-–—:|•.,()\[\]]+"""), "")
             .replace(Regex("""[\s\-–—:|•.,()\[\]]+$"""), "")
             .replace(Regex("""\s{2,}"""), " ")
@@ -436,6 +477,22 @@ object DocumentImporter {
 
     private fun firstChildText(parent: Element, localName: String): String? =
         firstChildElement(parent, localName)?.textContent?.trim()
+
+    /** Xuất toàn bộ Ngày đặc biệt ra CSV (mở bằng Excel, sửa rồi nhập lại). */
+    fun buildCsv(list: List<MemorialEvent>): String {
+        fun q(s: String) = if (s.contains(',') || s.contains('"')) "\"" + s.replace("\"", "\"\"") + "\"" else s
+        val sb = StringBuilder("\uFEFF")
+        sb.append("STT,Tên,Ngày/Tháng,Loại lịch,Nhóm,Ghi chú\n")
+        list.forEachIndexed { i, e ->
+            sb.append(i + 1).append(',')
+                .append(q(e.name)).append(',')
+                .append(String.format(Locale.US, "%02d/%02d", e.day, e.month)).append(',')
+                .append(if (e.isLunar) "Âm lịch" else "Dương lịch").append(',')
+                .append(e.category.label).append(',')
+                .append(q(e.note)).append('\n')
+        }
+        return sb.toString()
+    }
 
     fun buildSampleCsv(): String {
         return "\uFEFF" + listOf(

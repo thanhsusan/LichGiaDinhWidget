@@ -245,9 +245,9 @@ class CoreLogicTest {
         assertNotNull("remote/version.json must exist", verFile)
         val ver = AppUpdateManager.parseVersionJson(verFile!!.readText(StandardCharsets.UTF_8))
         assertNotNull(ver)
-        assertEquals(4, ver!!.versionCode)
-        assertEquals("3.0.1", ver.versionName)
-        assertTrue(ver.apkUrl.contains("releases/download/v3.0.1/LichGiaDinhWidget-v3.0.1.apk"))
+        assertEquals(5, ver!!.versionCode)
+        assertEquals("3.0.2", ver.versionName)
+        assertTrue(ver.apkUrl.contains("releases/download/v3.0.2/LichGiaDinhWidget-v3.0.2.apk"))
 
         // Also test remote JSON football feed parsing
         val now = System.currentTimeMillis()
@@ -270,6 +270,49 @@ class CoreLogicTest {
         assertEquals(1, feedMatches.size)
         assertEquals("VN_TEAM", feedMatches[0].leagueCode)
         assertEquals("VTV5", feedMatches[0].channel)
+    }
+
+    @Test
+    fun verifySpecialDaysSeedAndCsvRoundTrip() {
+        // Ngày dương 2026 người dùng cung cấp -> phải ra đúng âm lịch đã nêu
+        fun lunarOf(d: Int, m: Int): Pair<Int, Int> {
+            val l = LunarCalendar.convertSolar2Lunar(d, m, 2026)
+            return l.day to l.month
+        }
+        assertEquals(20 to 5, lunarOf(4, 7))   // Giỗ Ông Cố Nội
+        assertEquals(25 to 4, lunarOf(10, 6))  // Giỗ Ông Nội
+        assertEquals(28 to 4, lunarOf(13, 6))  // Giỗ Bà Cố Nội
+        assertEquals(24 to 1, lunarOf(12, 3))  // Giỗ Phái
+        assertEquals(10 to 1, lunarOf(26, 2))  // Giỗ Cậu Tư Tây Nam
+
+        val seed = com.lichgiadinh.widget.core.SpecialDaysSeed.build()
+        assertEquals(14, seed.size)
+        assertEquals(7, seed.count { it.category == com.lichgiadinh.widget.core.EventCategory.GIO && it.isLunar })
+        assertEquals(7, seed.count { it.category == com.lichgiadinh.widget.core.EventCategory.SINH_NHAT && !it.isLunar })
+
+        // Xuất CSV -> nhập lại phải giống hệt
+        val csv = DocumentImporter.buildCsv(seed)
+        val back = DocumentImporter.importFromStream(
+            ByteArrayInputStream(csv.toByteArray(StandardCharsets.UTF_8)), "ngay_dac_biet.csv"
+        )
+        assertEquals(seed.size, back.size)
+        seed.zip(back).forEach { (a, b) ->
+            assertEquals(a.name, b.name)
+            assertEquals(a.day, b.day)
+            assertEquals(a.month, b.month)
+            assertEquals(a.isLunar, b.isLunar)
+            assertEquals(a.category, b.category)
+        }
+
+        // Ghi ra file để đưa lên GitHub + báo âm lịch 2 ngày giỗ chưa rõ
+        val out = File("build/ngay_dac_biet.csv")
+        out.parentFile?.mkdirs()
+        out.writeText(csv, StandardCharsets.UTF_8)
+        val co = seed.first { it.id == "seed-gio-co" }
+        val baNoi = seed.first { it.id == "seed-gio-bano" }
+        File("build/lunar_check.txt").writeText(
+            "Gio Co: ${co.day}/${co.month} AL\nGio Ba Noi: ${baNoi.day}/${baNoi.month} AL\n"
+        )
     }
 
     private fun zipEntries(entries: Map<String, String>): ByteArray {
