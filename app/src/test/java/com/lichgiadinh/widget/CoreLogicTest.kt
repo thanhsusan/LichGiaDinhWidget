@@ -184,6 +184,50 @@ class CoreLogicTest {
         assertEquals("⚽ 19:30 VN-Thái Lan (VTV5)", FootballRepository.formatCompactMatchLine(parsed[0], today, true))
         assertEquals("⚽ 18:00 Nam Định-CAHN (FPT/360)", FootballRepository.formatCompactMatchLine(parsed[1], today, true))
         assertEquals("⚽ 03:00 Mai Nottm-Chelsea (FPT)", FootballRepository.formatCompactMatchLine(parsed[2], today, true))
+
+        // Verify HOT + TV360/FPT/VTV priority over non-VN channels & non-HOT AFC matches skipped
+        val afcAndHotHtml = """
+            <div class="match-football match-football-item" id=ltd3>
+              <div class=football-header><h3 class=fhead-left><a> Lịch thi đấu Serie A </a></h3></div>
+              <div class="f-row matchdetail hot" data-leagueid=3 data-date=27-11>
+                <div class=row_match><span class=item_kenh>MyTV</span></div>
+                <div class=football-match>
+                  <div class=columns-time><span class=time> 18:00 </span><span class=date>27/11</span></div>
+                  <a class="name-club club1" title="Cagliari">Cagliari</a>
+                  <span class=soccer-scores>vs</span>
+                  <a class="name-club club2" title="AC Milan">AC Milan</a>
+                </div>
+              </div>
+            </div>
+            <div class="match-football match-football-item" id=ltd65>
+              <div class=football-header><h3 class=fhead-left><a> Lịch thi đấu AFC Champions League </a></h3></div>
+              <div class="f-row matchdetail hot" data-leagueid=65 data-date=27-11>
+                <div class=row_match><span class=item_kenh>TV360</span></div>
+                <div class=football-match>
+                  <div class=columns-time><span class=time> 17:00 </span><span class=date>27/11</span></div>
+                  <a class="name-club club1" title="Kashiwa Reysol">Kashiwa Reysol</a>
+                  <span class=soccer-scores>vs</span>
+                  <a class="name-club club2" title="CAHN">CAHN</a>
+                </div>
+              </div>
+              <div class="f-row matchdetail" data-leagueid=65 data-date=27-11>
+                <div class=row_match><span class=item_kenh>TV360</span></div>
+                <div class=football-match>
+                  <div class=columns-time><span class=time> 17:00 </span><span class=date>27/11</span></div>
+                  <a class="name-club club1" title="Pohang Steelers">Pohang Steelers</a>
+                  <span class=soccer-scores>vs</span>
+                  <a class="name-club club2" title="Shanghai Port">Shanghai Port</a>
+                </div>
+              </div>
+            </div>
+        """.trimIndent()
+        val hotParsed = FootballRepository.parseBongda24hHtml(afcAndHotHtml, nowMillis)
+        assertEquals(2, hotParsed.size)
+        // TV360 HOT match must rank BEFORE MyTV HOT match; non-HOT Pohang vs Shanghai must be excluded
+        assertEquals("Kashiwa Reysol", hotParsed[0].homeTeam)
+        assertEquals("TV360", hotParsed[0].channel)
+        assertEquals("Cagliari", hotParsed[1].homeTeam)
+        assertEquals("⚽ 17:00 Kashiwa-CAHN (TV360)", FootballRepository.formatCompactMatchLine(hotParsed[0], today, true))
     }
 
     @Test
@@ -236,7 +280,7 @@ class CoreLogicTest {
         val cfgFile = listOf(File("../remote/config.json"), File("remote/config.json")).firstOrNull { it.exists() }
         assertNotNull("remote/config.json must exist", cfgFile)
         val cfg = RemoteConfigRepository.parseConfigJson(cfgFile!!.readText(StandardCharsets.UTF_8))
-        assertEquals(1, cfg.configVersion)
+        assertEquals(2, cfg.configVersion)
         assertTrue(cfg.remoteIcsUrl.contains("thanhsusan/LichGiaDinhWidget"))
         assertEquals("MU", FootballRepository.shortenTeamForWidget("Manchester United", cfg))
         assertEquals("FPT/360", FootballRepository.shortenChannelForWidget("FPT Play, TV360", cfg))
@@ -245,9 +289,9 @@ class CoreLogicTest {
         assertNotNull("remote/version.json must exist", verFile)
         val ver = AppUpdateManager.parseVersionJson(verFile!!.readText(StandardCharsets.UTF_8))
         assertNotNull(ver)
-        assertEquals(5, ver!!.versionCode)
-        assertEquals("3.0.2", ver.versionName)
-        assertTrue(ver.apkUrl.contains("releases/download/v3.0.2/LichGiaDinhWidget-v3.0.2.apk"))
+        assertEquals(6, ver!!.versionCode)
+        assertEquals("3.0.3", ver.versionName)
+        assertTrue(ver.apkUrl.contains("releases/download/v3.0.3/LichGiaDinhWidget-v3.0.3.apk"))
 
         // Also test remote JSON football feed parsing
         val now = System.currentTimeMillis()

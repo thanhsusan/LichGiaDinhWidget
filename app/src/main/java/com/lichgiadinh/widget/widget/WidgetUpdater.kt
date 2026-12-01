@@ -82,7 +82,7 @@ object WidgetUpdater {
                 val allowed = state.matches.take(state.compactMaxMatches)
                 if (allowed.isEmpty()) {
                     rv.setViewVisibility(R.id.tv_match_1, View.VISIBLE)
-                    rv.setTextViewText(R.id.tv_match_1, "⚽ Không có trận hôm nay/mai")
+                    rv.setTextViewText(R.id.tv_match_1, "⚽ Không có trận HOT hôm nay/mai")
                     rv.setViewVisibility(R.id.tv_match_2, View.GONE)
                     rv.setViewVisibility(R.id.tv_match_bottom, View.GONE)
                 } else {
@@ -92,6 +92,17 @@ object WidgetUpdater {
                         bindMatchLine(rv, R.id.tv_match_1, allowed.getOrNull(0), state.todaySolar, state.showMatchChannel, state.remoteConfig)
                         rv.setViewVisibility(R.id.tv_match_2, View.GONE)
                         bindMatchLine(rv, R.id.tv_match_bottom, allowed.getOrNull(1), state.todaySolar, state.showMatchChannel, state.remoteConfig)
+                    } else if (allowed.size <= 2) {
+                        // Keep 1 match on left + 1 on full-width bottom if Kiêng cữ or Ngày ĐB is shown,
+                        // or both cleanly on left with full wrapping when space allows
+                        bindMatchLine(rv, R.id.tv_match_1, allowed.getOrNull(0), state.todaySolar, state.showMatchChannel, state.remoteConfig)
+                        if (state.kiengCu != null || m0 != null) {
+                            rv.setViewVisibility(R.id.tv_match_2, View.GONE)
+                            bindMatchLine(rv, R.id.tv_match_bottom, allowed.getOrNull(1), state.todaySolar, state.showMatchChannel, state.remoteConfig)
+                        } else {
+                            bindMatchLine(rv, R.id.tv_match_2, allowed.getOrNull(1), state.todaySolar, state.showMatchChannel, state.remoteConfig)
+                            rv.setViewVisibility(R.id.tv_match_bottom, View.GONE)
+                        }
                     } else {
                         bindMatchLine(rv, R.id.tv_match_1, allowed.getOrNull(0), state.todaySolar, state.showMatchChannel, state.remoteConfig)
                         bindMatchLine(rv, R.id.tv_match_2, allowed.getOrNull(1), state.todaySolar, state.showMatchChannel, state.remoteConfig)

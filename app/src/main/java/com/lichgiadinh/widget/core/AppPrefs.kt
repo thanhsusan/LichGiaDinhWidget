@@ -154,6 +154,10 @@ class AppPrefs(context: Context) {
         get() = prefs.getBoolean(KEY_SHOW_MATCH_CHANNEL, true)
         set(value) = prefs.edit().putBoolean(KEY_SHOW_MATCH_CHANNEL, value).apply()
 
+    var onlyHotMatches: Boolean
+        get() = prefs.getBoolean(KEY_ONLY_HOT_MATCHES, true)
+        set(value) = prefs.edit().putBoolean(KEY_ONLY_HOT_MATCHES, value).apply()
+
     var compactMaxMatches: Int
         get() = prefs.getInt(KEY_COMPACT_MAX_MATCHES, 3).coerceIn(1, 3)
         set(value) = prefs.edit().putInt(KEY_COMPACT_MAX_MATCHES, value.coerceIn(1, 3)).apply()
@@ -285,6 +289,7 @@ class AppPrefs(context: Context) {
 
         private const val KEY_SHOW_FOOTBALL = "show_football"
         private const val KEY_SHOW_MATCH_CHANNEL = "show_match_channel"
+        private const val KEY_ONLY_HOT_MATCHES = "only_hot_matches"
         private const val KEY_COMPACT_MAX_MATCHES = "compact_max_matches"
         private const val KEY_ENABLED_GROUPS = "enabled_football_groups"
         private const val KEY_FAVORITE_TEAMS = "favorite_teams"

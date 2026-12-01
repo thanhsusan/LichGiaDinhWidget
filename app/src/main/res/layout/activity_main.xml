@@ -412,6 +412,16 @@
                         android:textColor="#D5DFED"
                         android:textSize="13sp" />
 
+                    <CheckBox
+                        android:id="@+id/cb_only_hot"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginStart="16dp"
+                        android:buttonTint="#FFA73B"
+                        android:text="Chỉ lấy trận HOT (ưu tiên TV360, FPT, VTV)"
+                        android:textColor="#D5DFED"
+                        android:textSize="13sp" />
+
                     <EditText
                         android:id="@+id/et_fav_teams"
                         android:layout_width="match_parent"

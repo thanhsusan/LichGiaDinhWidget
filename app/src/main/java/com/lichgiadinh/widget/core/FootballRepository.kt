@@ -16,11 +16,7 @@ import java.util.TimeZone
 /**
  * Fetches and prioritizes upcoming matches for Today and Tomorrow (2-day window)
  * from Remote Config's JSON feed (if configured) or https://bongda24h.vn/
- * in strict priority order:
- * 1. Tuyển Việt Nam (VN_TEAM)
- * 2. V-League (VLEAGUE)
- * 3. Ngoại hạng Anh (EPL)
- * 4. Trận quan trọng / HOT (HOT)
+ * Prioritizes HOT matches and Vietnamese broadcast channels (TV360, FPT, VTV).
  */
 object FootballRepository {
 
@@ -88,6 +84,7 @@ object FootballRepository {
         "Brighton" to "Brighton",
         "West Ham United" to "West Ham",
         "Newcastle United" to "Newcastle",
+        "Newcastle Jets" to "Newcastle Jets",
         "AFC Bournemouth" to "Bournemouth",
         "Leeds United" to "Leeds",
         "Coventry City" to "Coventry",
@@ -103,6 +100,11 @@ object FootballRepository {
         "Real Madrid" to "Real",
         "Barcelona" to "Barca",
         "FC Barcelona" to "Barca",
+        "Kashiwa Reysol" to "Kashiwa",
+        "Persib Bandung" to "Persib",
+        "Pohang Steelers" to "Pohang",
+        "Shanghai Port" to "Shanghai",
+        "Vissel Kobe" to "Vissel",
         "CA TP.HCM" to "CA HCM",
         "Thép Xanh Nam Định" to "Nam Định",
         "Việt Nam" to "VN"
@@ -115,13 +117,31 @@ object FootballRepository {
         return caps.hasCapability(NetworkCapabilities.NET_CAPABILITY_INTERNET)
     }
 
+    fun hasPriorityBroadcastChannel(channel: String): Boolean {
+        if (channel.isBlank()) return false
+        val lower = channel.lowercase(Locale.ROOT)
+        return lower.contains("tv360") || lower.contains("fpt") || lower.contains("vtv")
+    }
+
+    private fun matchSortComparator(): Comparator<FootballMatch> =
+        compareBy<FootballMatch> {
+            when (it.status) {
+                "LIVE" -> 0
+                "FINISHED" -> 2
+                else -> 1
+            }
+        }
+            .thenBy { if (hasPriorityBroadcastChannel(it.channel)) 0 else 1 }
+            .thenBy { it.priorityRank }
+            .thenByDescending { it.isHot }
+            .thenBy { it.kickoffMillis }
+
     suspend fun syncMatches(context: Context, prefs: AppPrefs): List<FootballMatch> =
         withContext(Dispatchers.IO) {
             val remoteCfg = RemoteConfigRepository.getCachedConfig(prefs)
             val now = System.currentTimeMillis()
             val (windowStart, windowEnd) = twoDayWindowMillis(now)
 
-            // 1. Optional Remote JSON override feed (instant remote fix if bongda24h HTML ever changes)
             var parsed: List<FootballMatch> = emptyList()
             var fetchedAnySource = false
             if (remoteCfg.jsonFeedUrl.isNotBlank()) {
@@ -132,7 +152,6 @@ object FootballRepository {
                 }
             }
 
-            // 2. Primary bongda24h.vn HTML scraper using RemoteConfig rules
             if (parsed.isEmpty()) {
                 val targetUrl = remoteCfg.bongda24hUrl.ifBlank { DEFAULT_BONGDA24H_URL }
                 val html = httpGet(targetUrl)
@@ -150,12 +169,7 @@ object FootballRepository {
             }
             manualMatches.forEach { merged[it.id] = it }
 
-            val sorted = merged.values.sortedWith(
-                compareBy<FootballMatch> { it.priorityRank }
-                    .thenBy { if (it.status == "LIVE") 0 else 1 }
-                    .thenByDescending { it.isHot }
-                    .thenBy { it.kickoffMillis }
-            )
+            val sorted = merged.values.sortedWith(matchSortComparator())
 
             if (parsed.isNotEmpty() || fetchedAnySource) {
                 prefs.saveFootballMatches(sorted, updateSyncTime = true)
@@ -166,6 +180,7 @@ object FootballRepository {
 
     fun getDisplayMatches(prefs: AppPrefs, nowMillis: Long = System.currentTimeMillis()): List<FootballMatch> {
         val enabled = prefs.enabledFootballGroups
+        val onlyHot = prefs.onlyHotMatches
         val favTokens = prefs.favoriteTeams
             .split(",", ";")
             .map { it.trim().lowercase(Locale.ROOT) }
@@ -174,6 +189,7 @@ object FootballRepository {
         val (windowStart, windowEnd) = twoDayWindowMillis(nowMillis)
         val all = prefs.getFootballMatches()
             .filter { it.leagueCode in enabled || it.isManual }
+            .filter { !onlyHot || it.isHot || it.leagueCode == "VN_TEAM" || it.isManual }
             .filter { it.kickoffMillis in windowStart..windowEnd }
 
         val favFiltered = if (favTokens.isNotEmpty()) {
@@ -191,12 +207,8 @@ object FootballRepository {
         }
         val rest = favFiltered.filter { it !in upcomingOrLive }
 
-        val sortComparator = compareBy<FootballMatch> { it.priorityRank }
-            .thenBy { if (it.status == "LIVE") 0 else 1 }
-            .thenByDescending { it.isHot }
-            .thenBy { it.kickoffMillis }
-
-        return upcomingOrLive.sortedWith(sortComparator) + rest.sortedWith(sortComparator)
+        val comp = matchSortComparator()
+        return upcomingOrLive.sortedWith(comp) + rest.sortedWith(comp)
     }
 
     internal fun twoDayWindowMillis(nowMillis: Long = System.currentTimeMillis()): Pair<Long, Long> {
@@ -252,11 +264,7 @@ object FootballRepository {
                     )
                 )
             }
-            list.sortedWith(
-                compareBy<FootballMatch> { it.priorityRank }
-                    .thenByDescending { it.isHot }
-                    .thenBy { it.kickoffMillis }
-            )
+            list.sortedWith(matchSortComparator())
         } catch (_: Exception) {
             emptyList()
         }
@@ -352,12 +360,7 @@ object FootballRepository {
             }
         }
 
-        return out.values.sortedWith(
-            compareBy<FootballMatch> { it.priorityRank }
-                .thenBy { if (it.status == "LIVE") 0 else 1 }
-                .thenByDescending { it.isHot }
-                .thenBy { it.kickoffMillis }
-        )
+        return out.values.sortedWith(matchSortComparator())
     }
 
     private data class MatchClassification(
@@ -386,28 +389,42 @@ object FootballRepository {
             titleLower.contains("v-league") || titleLower.contains("v.league") ||
             titleLower.contains("cúp quốc gia việt nam")
 
+        // Priority 1: Đội tuyển Việt Nam (luôn giữ dù có tag hot hay không)
         if (!isVLeague && leagueId != 63 && vnKeywords.any { combinedLower.contains(it) }) {
             return MatchClassification(1, "VN_TEAM", "ĐT VN")
         }
 
+        // Priority 2: V-League (giữ toàn bộ hoặc lọc ở getDisplayMatches theo onlyHot)
         if (isVLeague) {
             return MatchClassification(2, "VLEAGUE", "V-League")
         }
 
+        // Priority 3: Ngoại hạng Anh
         if (leagueId in remoteConfig.eplLeagueIds || titleLower.contains("ngoại hạng anh")) {
             return MatchClassification(3, "EPL", "NHA")
         }
 
-        val hotMatch = isHot || remoteConfig.hotLeagueKeywords.any { titleLower.contains(it.lowercase(Locale.ROOT)) } ||
-            titleLower.contains("champions league") || titleLower.contains("cúp c1")
+        // Priority 4: Các trận HOT của mọi giải đấu (hoặc Cúp C1 châu Âu)
+        val isUefaCl = titleLower.contains("uefa champions league") ||
+            titleLower.contains("cúp c1") ||
+            (titleLower.contains("champions league") && !titleLower.contains("afc"))
+
+        val hotMatch = isHot || isUefaCl ||
+            remoteConfig.hotLeagueKeywords.any { kw ->
+                val kl = kw.lowercase(Locale.ROOT)
+                kl != "champions league" && titleLower.contains(kl)
+            }
+
         if (hotMatch) {
             val shortLabel = when {
-                titleLower.contains("champions league") || titleLower.contains("cúp c1") -> "C1"
+                isUefaCl -> "C1"
+                titleLower.contains("afc champions league") -> "ACL"
                 titleLower.contains("europa league") -> "C2"
                 titleLower.contains("la liga") -> "LaLiga"
                 titleLower.contains("serie a") -> "Serie A"
                 titleLower.contains("bundesliga") -> "Bundesliga"
                 titleLower.contains("ligue 1") -> "Ligue 1"
+                titleLower.contains("dfb") -> "Cúp Đức"
                 leagueTitle.isNotBlank() -> leagueTitle.take(12)
                 else -> "HOT"
             }
@@ -472,7 +489,6 @@ object FootballRepository {
     fun shortenChannelForWidget(channel: String, remoteConfig: RemoteConfig = RemoteConfig()): String {
         if (channel.isBlank()) return ""
         var result = channel.trim()
-        // Apply remote custom channel aliases first (longest key first)
         remoteConfig.channelShortNames.entries
             .sortedByDescending { it.key.length }
             .forEach { (k, v) ->

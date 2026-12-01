@@ -354,6 +354,7 @@ class MainActivity : AppCompatActivity() {
         val rawMatchIdx = compactMatchesOptions.indexOfFirst { it.first == prefs.compactMaxMatches }
         findViewById<Spinner>(R.id.sp_compact_matches).setSelection(if (rawMatchIdx >= 0) rawMatchIdx else 2, false)
         findViewById<CheckBox>(R.id.cb_show_channel).isChecked = prefs.showMatchChannel
+        findViewById<CheckBox>(R.id.cb_only_hot).isChecked = prefs.onlyHotMatches
         findViewById<EditText>(R.id.et_fav_teams).setText(prefs.favoriteTeams)
 
         findViewById<CheckBox>(R.id.cb_show_photo).isChecked = prefs.showPhotoFrame
@@ -429,6 +430,7 @@ class MainActivity : AppCompatActivity() {
         val mPos = findViewById<Spinner>(R.id.sp_compact_matches).selectedItemPosition
         prefs.compactMaxMatches = compactMatchesOptions.getOrNull(mPos)?.first ?: 3
         prefs.showMatchChannel = findViewById<CheckBox>(R.id.cb_show_channel).isChecked
+        prefs.onlyHotMatches = findViewById<CheckBox>(R.id.cb_only_hot).isChecked
         prefs.favoriteTeams = findViewById<EditText>(R.id.et_fav_teams).text.toString().trim()
 
         prefs.showPhotoFrame = findViewById<CheckBox>(R.id.cb_show_photo).isChecked

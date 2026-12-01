@@ -1,7 +1,7 @@
 {
-  "versionCode": 5,
-  "versionName": "3.0.2",
-  "apkUrl": "https://github.com/thanhsusan/LichGiaDinhWidget/releases/download/v3.0.2/LichGiaDinhWidget-v3.0.2.apk",
-  "releaseNotes": "v3.0.2: Đổi tab Lịch Giỗ thành Ngày ĐB (giỗ + sinh nhật), nạp sẵn giỗ & sinh nhật gia đình, thêm xuất/nhập CSV để dễ cập nhật.",
+  "versionCode": 6,
+  "versionName": "3.0.3",
+  "apkUrl": "https://github.com/thanhsusan/LichGiaDinhWidget/releases/download/v3.0.3/LichGiaDinhWidget-v3.0.3.apk",
+  "releaseNotes": "v3.0.3: Chỉ lấy trận HOT và ưu tiên kênh TV360/FPT/VTV; cho phép xuống dòng gọn gàng trên Widget không bị cắt chữ.",
   "mandatory": false
 }

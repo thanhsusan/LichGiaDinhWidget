@@ -56,11 +56,11 @@
             android:textStyle="bold" />
     </LinearLayout>
 
-    <!-- Row 2: Middle split row (concise info left + rounded square photo right) -->
+    <!-- Row 2: Middle split row (multi-line info left + rounded square photo right) -->
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="0dp"
-        android:layout_marginTop="3dp"
+        android:layout_marginTop="4dp"
         android:layout_weight="1"
         android:gravity="center_vertical"
         android:orientation="horizontal">
@@ -68,10 +68,11 @@
         <LinearLayout
             android:id="@+id/layout_info_left"
             android:layout_width="0dp"
-            android:layout_height="wrap_content"
+            android:layout_height="match_parent"
             android:layout_weight="1"
+            android:gravity="center_vertical"
             android:orientation="vertical"
-            android:paddingEnd="8dp">
+            android:paddingEnd="6dp">
 
             <TextView
                 android:id="@+id/tv_kieng_cu"
@@ -79,7 +80,8 @@
                 android:layout_height="wrap_content"
                 android:ellipsize="end"
                 android:fontFamily="sans-serif"
-                android:maxLines="1"
+                android:lineSpacingMultiplier="0.95"
+                android:maxLines="2"
                 android:text="🟡 Thập trai giới"
                 android:textColor="#FFD54F"
                 android:textSize="11.5sp"
@@ -93,8 +95,9 @@
                 android:layout_marginTop="2dp"
                 android:ellipsize="end"
                 android:fontFamily="sans-serif"
-                android:maxLines="1"
-                android:text="🕯 Giỗ Ông Nội • 22/10 AL (4ng)"
+                android:lineSpacingMultiplier="0.95"
+                android:maxLines="2"
+                android:text="🕯 Giỗ Ông Nội • 25/04 AL (4ng)"
                 android:textColor="#FFE082"
                 android:textSize="11.5sp"
                 android:visibility="gone" />
@@ -106,8 +109,9 @@
                 android:layout_marginTop="2dp"
                 android:ellipsize="end"
                 android:fontFamily="sans-serif"
-                android:maxLines="1"
-                android:text="⚽ 18:00 Nam Định-CAHN (FPT/360)"
+                android:lineSpacingMultiplier="0.95"
+                android:maxLines="2"
+                android:text="⚽ 17:00 Kashiwa-CAHN (TV360)"
                 android:textColor="#F2FFFFFF"
                 android:textSize="11.5sp" />
 
@@ -118,7 +122,8 @@
                 android:layout_marginTop="2dp"
                 android:ellipsize="end"
                 android:fontFamily="sans-serif"
-                android:maxLines="1"
+                android:lineSpacingMultiplier="0.95"
+                android:maxLines="2"
                 android:textColor="#F2FFFFFF"
                 android:textSize="11.5sp"
                 android:visibility="gone" />
@@ -164,7 +169,8 @@
         android:layout_marginTop="2dp"
         android:ellipsize="end"
         android:fontFamily="sans-serif"
-        android:maxLines="1"
+        android:lineSpacingMultiplier="0.95"
+        android:maxLines="2"
         android:textColor="#E8FFFFFF"
         android:textSize="11.5sp"
         android:visibility="gone" />

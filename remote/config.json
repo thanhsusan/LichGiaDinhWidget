@@ -1,6 +1,6 @@
 {
-  "configVersion": 1,
-  "updatedAt": "2026-11-27",
+  "configVersion": 2,
+  "updatedAt": "2026-12-01",
   "bongda24hUrl": "https://bongda24h.vn/bong-da/lich-thi-dau.html",
   "jsonFeedUrl": "",
   "remoteIcsUrl": "https://raw.githubusercontent.com/thanhsusan/LichGiaDinhWidget/main/remote/lich_kieng_cu.ics",
@@ -17,7 +17,7 @@
   "vleagueLeagueIds": [25],
   "eplLeagueIds": [1],
   "hotLeagueKeywords": [
-    "champions league",
+    "uefa champions league",
     "cúp c1"
   ],
   "teamShortNames": {
@@ -39,6 +39,11 @@
     "Paris Saint-Germain": "PSG",
     "Real Madrid": "Real",
     "Barcelona": "Barca",
+    "Kashiwa Reysol": "Kashiwa",
+    "Persib Bandung": "Persib",
+    "Pohang Steelers": "Pohang",
+    "Shanghai Port": "Shanghai",
+    "Vissel Kobe": "Vissel",
     "CA TP.HCM": "CA HCM",
     "Thép Xanh Nam Định": "Nam Định",
     "Việt Nam": "VN"
