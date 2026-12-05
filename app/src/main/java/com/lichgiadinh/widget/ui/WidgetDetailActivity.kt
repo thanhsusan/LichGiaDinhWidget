@@ -39,14 +39,20 @@ class WidgetDetailActivity : AppCompatActivity() {
         prefs = AppPrefs(this)
 
         findViewById<Button>(R.id.btn_detail_close).setOnClickListener { finish() }
-        findViewById<Button>(R.id.btn_detail_sync).setOnClickListener { syncNow() }
+        findViewById<Button>(R.id.btn_detail_sync).setOnClickListener { syncNow(silent = false) }
 
         renderAll()
+
+        if (FootballRepository.needsAutoSync(prefs.lastFootballSyncMillis) &&
+            FootballRepository.isNetworkAvailable(this)
+        ) {
+            syncNow(silent = true)
+        }
     }
 
-    private fun syncNow() {
+    private fun syncNow(silent: Boolean) {
         if (!FootballRepository.isNetworkAvailable(this)) {
-            Toast.makeText(this, "Không có kết nối mạng", Toast.LENGTH_SHORT).show()
+            if (!silent) Toast.makeText(this, "Không có kết nối mạng", Toast.LENGTH_SHORT).show()
             return
         }
         val btn = findViewById<Button>(R.id.btn_detail_sync)
@@ -58,7 +64,7 @@ class WidgetDetailActivity : AppCompatActivity() {
             btn.isEnabled = true
             btn.text = "↻ Làm mới"
             renderAll()
-            Toast.makeText(this@WidgetDetailActivity, "Đã cập nhật lịch bóng đá", Toast.LENGTH_SHORT).show()
+            if (!silent) Toast.makeText(this@WidgetDetailActivity, "Đã cập nhật lịch bóng đá", Toast.LENGTH_SHORT).show()
         }
     }
 

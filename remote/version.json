@@ -1,7 +1,7 @@
 {
-  "versionCode": 6,
-  "versionName": "3.0.3",
-  "apkUrl": "https://github.com/thanhsusan/LichGiaDinhWidget/releases/download/v3.0.3/LichGiaDinhWidget-v3.0.3.apk",
-  "releaseNotes": "v3.0.3: Chỉ lấy trận HOT và ưu tiên kênh TV360/FPT/VTV; cho phép xuống dòng gọn gàng trên Widget không bị cắt chữ.",
+  "versionCode": 7,
+  "versionName": "3.0.4",
+  "apkUrl": "https://github.com/thanhsusan/LichGiaDinhWidget/releases/download/v3.0.4/LichGiaDinhWidget-v3.0.4.apk",
+  "releaseNotes": "v3.0.4: Sửa lỗi lịch bóng đá không tự động làm mới mỗi ngày (bổ sung JobScheduler nền, đồng bộ khi qua 0h/6h15 sáng, khi Widget cập nhật và khi mở chi tiết).",
   "mandatory": false
 }

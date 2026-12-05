@@ -117,6 +117,19 @@ object FootballRepository {
         return caps.hasCapability(NetworkCapabilities.NET_CAPABILITY_INTERNET)
     }
 
+    fun needsAutoSync(
+        lastSyncMillis: Long,
+        nowMillis: Long = System.currentTimeMillis(),
+        maxAgeMillis: Long = 3 * 3_600_000L
+    ): Boolean {
+        if (lastSyncMillis <= 0L) return true
+        if (nowMillis - lastSyncMillis >= maxAgeMillis) return true
+        val lastCal = Calendar.getInstance(VN_TZ).apply { timeInMillis = lastSyncMillis }
+        val nowCal = Calendar.getInstance(VN_TZ).apply { timeInMillis = nowMillis }
+        return lastCal.get(Calendar.YEAR) != nowCal.get(Calendar.YEAR) ||
+            lastCal.get(Calendar.DAY_OF_YEAR) != nowCal.get(Calendar.DAY_OF_YEAR)
+    }
+
     fun hasPriorityBroadcastChannel(channel: String): Boolean {
         if (channel.isBlank()) return false
         val lower = channel.lowercase(Locale.ROOT)
@@ -449,6 +462,8 @@ object FootballRepository {
             .replace(Regex("""<[^>]+>"""), " ")
             .replace("&nbsp;", " ")
             .replace("&amp;", "&")
+            .replace("&#x2B;", "+", ignoreCase = true)
+            .replace("&#43;", "+")
             .replace(Regex("""\s+"""), " ")
             .trim()
     }

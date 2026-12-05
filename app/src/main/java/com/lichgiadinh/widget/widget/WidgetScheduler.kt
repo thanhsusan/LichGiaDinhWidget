@@ -2,6 +2,8 @@ package com.lichgiadinh.widget.widget
 
 import android.app.AlarmManager
 import android.app.PendingIntent
+import android.app.job.JobInfo
+import android.app.job.JobScheduler
 import android.appwidget.AppWidgetManager
 import android.content.ComponentName
 import android.content.Context
@@ -23,6 +25,10 @@ object WidgetScheduler {
     private const val REQ_SLIDE = 1002
     private const val REQ_FOOTBALL = 1003
     private const val REQ_REVERT_QR = 1004
+    private const val REQ_MORNING_SYNC = 1005
+    private const val JOB_ID_FOOTBALL_SYNC = 2001
+
+    private const val SYNC_INTERVAL_MS = 3 * 3_600_000L
 
     fun hasAnyWidgets(context: Context): Boolean {
         val mgr = AppWidgetManager.getInstance(context)
@@ -38,8 +44,10 @@ object WidgetScheduler {
         }
         val prefs = AppPrefs(context)
         scheduleMidnightRefresh(context)
+        scheduleMorningFootballSync(context)
         scheduleSlideshow(context, prefs.slideIntervalMinutes)
-        scheduleFootballSync(context)
+        scheduleFootballSync(context, prefs.lastFootballSyncMillis)
+        schedulePeriodicFootballJob(context)
     }
 
     fun scheduleMidnightRefresh(context: Context) {
@@ -50,7 +58,21 @@ object WidgetScheduler {
             set(Calendar.SECOND, 0)
             set(Calendar.MILLISECOND, 0)
         }
-        setInexactAlarm(context, REQ_MIDNIGHT, ACTION_MIDNIGHT_REFRESH, cal.timeInMillis)
+        setIdleSafeAlarm(context, REQ_MIDNIGHT, ACTION_MIDNIGHT_REFRESH, cal.timeInMillis)
+    }
+
+    fun scheduleMorningFootballSync(context: Context) {
+        val now = System.currentTimeMillis()
+        val cal = Calendar.getInstance(TimeZone.getTimeZone("Asia/Ho_Chi_Minh")).apply {
+            set(Calendar.HOUR_OF_DAY, 6)
+            set(Calendar.MINUTE, 15)
+            set(Calendar.SECOND, 0)
+            set(Calendar.MILLISECOND, 0)
+            if (timeInMillis <= now) {
+                add(Calendar.DAY_OF_YEAR, 1)
+            }
+        }
+        setIdleSafeAlarm(context, REQ_MORNING_SYNC, ACTION_SYNC_FOOTBALL, cal.timeInMillis)
     }
 
     fun scheduleSlideshow(context: Context, intervalMinutes: Int) {
@@ -64,31 +86,53 @@ object WidgetScheduler {
         alarmMgr.setAndAllowWhileIdle(AlarmManager.RTC, triggerAt, pi)
     }
 
-    fun scheduleFootballSync(context: Context) {
-        val triggerAt = System.currentTimeMillis() + 6 * 3_600_000L
-        setInexactAlarm(context, REQ_FOOTBALL, ACTION_SYNC_FOOTBALL, triggerAt)
+    fun scheduleFootballSync(context: Context, lastSyncMillis: Long = AppPrefs(context).lastFootballSyncMillis) {
+        val now = System.currentTimeMillis()
+        // Never starve an already-due sync when scheduleAll() runs repeatedly
+        val nextFromLast = if (lastSyncMillis > 0L) lastSyncMillis + SYNC_INTERVAL_MS else now + 15 * 60_000L
+        val triggerAt = maxOf(nextFromLast, now + 15 * 60_000L)
+        setIdleSafeAlarm(context, REQ_FOOTBALL, ACTION_SYNC_FOOTBALL, triggerAt)
+    }
+
+    fun schedulePeriodicFootballJob(context: Context) {
+        val js = context.getSystemService(Context.JOB_SCHEDULER_SERVICE) as? JobScheduler ?: return
+        if (js.getPendingJob(JOB_ID_FOOTBALL_SYNC) != null) return
+        val info = JobInfo.Builder(
+            JOB_ID_FOOTBALL_SYNC,
+            ComponentName(context, FootballSyncJobService::class.java)
+        )
+            .setPeriodic(SYNC_INTERVAL_MS)
+            .setRequiredNetworkType(JobInfo.NETWORK_TYPE_ANY)
+            .setPersisted(true)
+            .build()
+        js.schedule(info)
     }
 
     fun scheduleQrAutoRevert(context: Context, delayMillis: Long = 120_000L) {
         val triggerAt = System.currentTimeMillis() + delayMillis
-        setInexactAlarm(context, REQ_REVERT_QR, ACTION_REVERT_QR, triggerAt)
+        setIdleSafeAlarm(context, REQ_REVERT_QR, ACTION_REVERT_QR, triggerAt)
     }
 
     fun cancelAll(context: Context) {
-        val alarmMgr = context.getSystemService(Context.ALARM_SERVICE) as? AlarmManager ?: return
-        listOf(
-            REQ_MIDNIGHT to ACTION_MIDNIGHT_REFRESH,
-            REQ_SLIDE to ACTION_SLIDE_NEXT,
-            REQ_FOOTBALL to ACTION_SYNC_FOOTBALL,
-            REQ_REVERT_QR to ACTION_REVERT_QR
-        ).forEach { (req, action) ->
-            alarmMgr.cancel(broadcastPendingIntent(context, req, action))
+        val alarmMgr = context.getSystemService(Context.ALARM_SERVICE) as? AlarmManager
+        if (alarmMgr != null) {
+            listOf(
+                REQ_MIDNIGHT to ACTION_MIDNIGHT_REFRESH,
+                REQ_SLIDE to ACTION_SLIDE_NEXT,
+                REQ_FOOTBALL to ACTION_SYNC_FOOTBALL,
+                REQ_REVERT_QR to ACTION_REVERT_QR,
+                REQ_MORNING_SYNC to ACTION_SYNC_FOOTBALL
+            ).forEach { (req, action) ->
+                alarmMgr.cancel(broadcastPendingIntent(context, req, action))
+            }
         }
+        val js = context.getSystemService(Context.JOB_SCHEDULER_SERVICE) as? JobScheduler
+        js?.cancel(JOB_ID_FOOTBALL_SYNC)
     }
 
-    private fun setInexactAlarm(context: Context, requestCode: Int, action: String, triggerAtMillis: Long) {
+    private fun setIdleSafeAlarm(context: Context, requestCode: Int, action: String, triggerAtMillis: Long) {
         val alarmMgr = context.getSystemService(Context.ALARM_SERVICE) as? AlarmManager ?: return
-        alarmMgr.set(AlarmManager.RTC, triggerAtMillis, broadcastPendingIntent(context, requestCode, action))
+        alarmMgr.setAndAllowWhileIdle(AlarmManager.RTC, triggerAtMillis, broadcastPendingIntent(context, requestCode, action))
     }
 
     fun broadcastPendingIntent(context: Context, requestCode: Int, action: String): PendingIntent {

@@ -228,6 +228,19 @@ class CoreLogicTest {
         assertEquals("TV360", hotParsed[0].channel)
         assertEquals("Cagliari", hotParsed[1].homeTeam)
         assertEquals("⚽ 17:00 Kashiwa-CAHN (TV360)", FootballRepository.formatCompactMatchLine(hotParsed[0], today, true))
+
+        // Verify needsAutoSync across day rollover and 3h window + HTML entity &#x2B;
+        assertEquals("ON+", FootballRepository.shortenChannelForWidget("ON&#x2B;".replace("&#x2B;", "+")))
+        assertTrue(FootballRepository.needsAutoSync(0L, nowMillis))
+        assertFalse(FootballRepository.needsAutoSync(nowMillis - 30 * 60_000L, nowMillis))
+        assertTrue(FootballRepository.needsAutoSync(nowMillis - 3 * 3_600_000L, nowMillis))
+        val lastNightCal = Calendar.getInstance(vnTz).apply {
+            set(2026, Calendar.NOVEMBER, 26, 23, 50, 0)
+        }
+        val morningCal = Calendar.getInstance(vnTz).apply {
+            set(2026, Calendar.NOVEMBER, 27, 0, 5, 0)
+        }
+        assertTrue(FootballRepository.needsAutoSync(lastNightCal.timeInMillis, morningCal.timeInMillis))
     }
 
     @Test
@@ -289,9 +302,9 @@ class CoreLogicTest {
         assertNotNull("remote/version.json must exist", verFile)
         val ver = AppUpdateManager.parseVersionJson(verFile!!.readText(StandardCharsets.UTF_8))
         assertNotNull(ver)
-        assertEquals(6, ver!!.versionCode)
-        assertEquals("3.0.3", ver.versionName)
-        assertTrue(ver.apkUrl.contains("releases/download/v3.0.3/LichGiaDinhWidget-v3.0.3.apk"))
+        assertEquals(7, ver!!.versionCode)
+        assertEquals("3.0.4", ver.versionName)
+        assertTrue(ver.apkUrl.contains("releases/download/v3.0.4/LichGiaDinhWidget-v3.0.4.apk"))
 
         // Also test remote JSON football feed parsing
         val now = System.currentTimeMillis()

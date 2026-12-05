@@ -62,6 +62,7 @@ open class BaseFamilyWidgetProvider : AppWidgetProvider() {
             WidgetScheduler.ACTION_MIDNIGHT_REFRESH -> {
                 WidgetUpdater.updateAllWidgets(context)
                 WidgetScheduler.scheduleMidnightRefresh(context)
+                syncFootballInBackgroundIfNeeded(context, prefs, force = true)
             }
 
             WidgetScheduler.ACTION_REFRESH_ALL -> {
@@ -70,21 +71,33 @@ open class BaseFamilyWidgetProvider : AppWidgetProvider() {
             }
 
             WidgetScheduler.ACTION_SYNC_FOOTBALL -> {
-                val pendingResult = goAsync()
-                CoroutineScope(Dispatchers.IO).launch {
-                    try {
-                        if (FootballRepository.isNetworkAvailable(context)) {
-                            if (System.currentTimeMillis() - prefs.lastRemoteConfigSyncMillis > 12 * 3_600_000L) {
-                                RemoteConfigRepository.syncRemoteConfig(context, prefs)
-                            }
-                            FootballRepository.syncMatches(context, prefs)
-                        }
-                        WidgetUpdater.updateAllWidgets(context)
-                        WidgetScheduler.scheduleFootballSync(context)
-                    } finally {
-                        pendingResult.finish()
-                    }
+                syncFootballInBackgroundIfNeeded(context, prefs, force = true)
+            }
+        }
+    }
+
+    protected fun syncFootballInBackgroundIfNeeded(
+        context: Context,
+        prefs: AppPrefs = AppPrefs(context),
+        force: Boolean = false
+    ) {
+        if (!force && !FootballRepository.needsAutoSync(prefs.lastFootballSyncMillis)) return
+        if (!FootballRepository.isNetworkAvailable(context)) {
+            WidgetScheduler.scheduleFootballSync(context, prefs.lastFootballSyncMillis)
+            return
+        }
+        val pendingResult = goAsync()
+        CoroutineScope(Dispatchers.IO).launch {
+            try {
+                if (System.currentTimeMillis() - prefs.lastRemoteConfigSyncMillis > 12 * 3_600_000L) {
+                    RemoteConfigRepository.syncRemoteConfig(context, prefs)
                 }
+                FootballRepository.syncMatches(context, prefs)
+                WidgetUpdater.updateAllWidgets(context)
+                WidgetScheduler.scheduleFootballSync(context, prefs.lastFootballSyncMillis)
+                WidgetScheduler.scheduleMorningFootballSync(context)
+            } finally {
+                pendingResult.finish()
             }
         }
     }
@@ -94,6 +107,7 @@ class WidgetCompactProvider : BaseFamilyWidgetProvider() {
     override fun onUpdate(context: Context, appWidgetManager: AppWidgetManager, appWidgetIds: IntArray) {
         WidgetUpdater.updateCompactWidgets(context, appWidgetManager, appWidgetIds)
         WidgetScheduler.scheduleAll(context)
+        syncFootballInBackgroundIfNeeded(context)
     }
 }
 
@@ -101,5 +115,6 @@ class WidgetLargeProvider : BaseFamilyWidgetProvider() {
     override fun onUpdate(context: Context, appWidgetManager: AppWidgetManager, appWidgetIds: IntArray) {
         WidgetUpdater.updateLargeWidgets(context, appWidgetManager, appWidgetIds)
         WidgetScheduler.scheduleAll(context)
+        syncFootballInBackgroundIfNeeded(context)
     }
 }
