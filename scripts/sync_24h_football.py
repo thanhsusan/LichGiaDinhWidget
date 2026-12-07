@@ -125,18 +125,30 @@ def classify_match(league: str, home: str, away: str) -> Tuple[int, str, str]:
     if "ngoại hạng anh" in lg_low or "premier league" in lg_low:
         return 3, "EPL", "NHA"
 
-    if "uefa champions league" in lg_low or ("cúp c1" in lg_low and "châu á" not in lg_low and "afc" not in lg_low):
-        label = "C1"
-    elif "afc champions league" in lg_low or "cúp c1 châu á" in lg_low:
+    # 4. Các tuyển U (U23/U22/U21/U20/U19/U17, SEA Games)
+    u_match = re.search(r"\bu(17|19|20|21|22|23)\b", combined)
+    if u_match or "sea games" in lg_low:
+        if "u17 world cup" in lg_low:
+            label = "U17 WC"
+        elif "sea games" in lg_low:
+            label = "SEA Games"
+        elif u_match:
+            label = f"U{u_match.group(1)}"
+        else:
+            label = "Tuyển U"
+        return 4, "HOT", label
+
+    # 5. Cúp C1 châu Âu (UEFA Champions League)
+    if "uefa champions league" in lg_low or (
+        "cúp c1" in lg_low and "châu á" not in lg_low and "afc" not in lg_low
+    ):
+        return 5, "HOT", "C1"
+
+    # 6. Trận HOT khác
+    if "afc champions league" in lg_low or "cúp c1 châu á" in lg_low:
         label = "ACL"
     elif "europa league" in lg_low:
         label = "C2"
-    elif "u17 world cup" in lg_low:
-        label = "U17 WC"
-    elif "u23" in combined:
-        label = "U23"
-    elif "u22" in combined or "sea games" in lg_low:
-        label = "SEA Games"
     elif "la liga" in lg_low or "tây ban nha" in lg_low:
         label = "LaLiga"
     elif "serie a" in lg_low or "italia" in lg_low:
@@ -149,7 +161,7 @@ def classify_match(league: str, home: str, away: str) -> Tuple[int, str, str]:
         short = re.split(r"\s*-\s*", league)[0].strip()
         label = short[:12] if short else "HOT"
 
-    return 4, "HOT", label
+    return 6, "HOT", label
 
 
 def resolve_kickoff_ms(date_time_str: str, now_vn: datetime) -> Optional[int]:
