@@ -1,0 +1,58 @@
+{
+  "updatedAt": "2026-12-07 12:17:21 +0700",
+  "source": "https://www.24h.com.vn/bong-da/lich-thi-dau-bong-da-hom-nay-moi-nhat-c48a364371.html",
+  "matches": [
+    {
+      "id": "24H_acb44f1488",
+      "leagueCode": "HOT",
+      "leagueLabel": "U17 WC",
+      "homeTeam": "U17 Nhật Bản",
+      "awayTeam": "U17 Pháp",
+      "kickoffMillis": 1796648400000,
+      "channel": "FPT Play",
+      "status": "SCHEDULED",
+      "scoreText": "",
+      "priorityRank": 4,
+      "isHot": true
+    },
+    {
+      "id": "24H_2a1a3ebe02",
+      "leagueCode": "HOT",
+      "leagueLabel": "U17 WC",
+      "homeTeam": "U17 Italia",
+      "awayTeam": "U17 Brazil",
+      "kickoffMillis": 1796652000000,
+      "channel": "FPT Play",
+      "status": "SCHEDULED",
+      "scoreText": "",
+      "priorityRank": 4,
+      "isHot": true
+    },
+    {
+      "id": "24H_3ecba3d60f",
+      "leagueCode": "HOT",
+      "leagueLabel": "U17 WC",
+      "homeTeam": "U17 Mali",
+      "awayTeam": "U17 Senegal",
+      "kickoffMillis": 1796655600000,
+      "channel": "FPT Play",
+      "status": "SCHEDULED",
+      "scoreText": "",
+      "priorityRank": 4,
+      "isHot": true
+    },
+    {
+      "id": "24H_48f8b7a792",
+      "leagueCode": "HOT",
+      "leagueLabel": "U17 WC",
+      "homeTeam": "U17 Tây Ban Nha",
+      "awayTeam": "U17 Argentina",
+      "kickoffMillis": 1796659200000,
+      "channel": "FPT Play",
+      "status": "SCHEDULED",
+      "scoreText": "",
+      "priorityRank": 4,
+      "isHot": true
+    }
+  ]
+}
