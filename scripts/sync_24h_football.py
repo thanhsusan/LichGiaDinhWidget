@@ -164,11 +164,109 @@ def classify_match(league: str, home: str, away: str) -> Tuple[int, str, str]:
     return 6, "HOT", label
 
 
+def compact_priority_channel(channel: str) -> str:
+    clean = re.sub(r"\s+", " ", channel).strip()
+    if not clean:
+        return ""
+    parts = [p.strip() for p in re.split(r"[,;/]+", clean) if p.strip()]
+    if len(parts) <= 1:
+        return clean
+    matched = [p for p in parts if has_priority_channel(p)]
+    if matched:
+        return ", ".join(dict.fromkeys(matched))
+    return clean
+
+
+def strip_html_text(fragment: str) -> str:
+    text = re.sub(r"<[^>]+>", " ", fragment)
+    return re.sub(r"\s+", " ", html_lib.unescape(text)).strip()
+
+
+def extract_widget_entries(html: str) -> List[Tuple[str, str, str, str, str, str, str]]:
+    """
+    Parses <article class="cate-24h-foot-box-sche-table"> livescore blocks.
+    Returns tuples: (league, dt_str, home, score_raw, away, channel, status_hint)
+    """
+    entries: List[Tuple[str, str, str, str, str, str, str]] = []
+    article_re = re.compile(
+        r'<article\b[^>]*class="[^"]*\bcate-24h-foot-box-sche-table\b[^"]*"[^>]*>([\s\S]*?)</article>',
+        re.IGNORECASE,
+    )
+    li_re = re.compile(r'<li\b([^>]*)>([\s\S]*?)</li>', re.IGNORECASE)
+
+    for art_m in article_re.finditer(html):
+        art_html = art_m.group(1)
+        h2_m = re.search(r"<h2\b[^>]*>([\s\S]*?)</h2>", art_html, re.IGNORECASE)
+        league = strip_html_text(h2_m.group(1)) if h2_m else ""
+
+        for li_m in li_re.finditer(art_html):
+            li_attrs = li_m.group(1)
+            li_html = li_m.group(2)
+
+            cls_m = re.search(r'class="([^"]*)"', li_attrs, re.IGNORECASE)
+            li_cls = (cls_m.group(1) if cls_m else "").lower()
+            if "match-status-played" in li_cls or "end-match" in li_cls:
+                status_hint = "FINISHED"
+            elif "match-status-playing" in li_cls or "match-status-live" in li_cls:
+                status_hint = "LIVE"
+            elif "match-status-fixture" in li_cls:
+                status_hint = "SCHEDULED"
+            else:
+                status_hint = ""
+
+            time_m = re.search(
+                r'<time\b[^>]*class="[^"]*cate-24h-foot-home-sche-content__time[^"]*"[^>]*>([\s\S]*?)</time>',
+                li_html,
+                re.IGNORECASE,
+            )
+            dt_str = strip_html_text(time_m.group(1)) if time_m else ""
+
+            chan_m = re.search(
+                r'<span\b[^>]*class="[^"]*cate-24h-foot-home-sche-content__chanel[^"]*"[^>]*>([\s\S]*?)</span>',
+                li_html,
+                re.IGNORECASE,
+            )
+            channel = strip_html_text(chan_m.group(1)) if chan_m else ""
+
+            left_m = re.search(
+                r'cate-24h-foot-home-sche-content__match--left[\s\S]*?<figcaption\b[^>]*>([\s\S]*?)</figcaption>',
+                li_html,
+                re.IGNORECASE,
+            )
+            home = strip_html_text(left_m.group(1)) if left_m else ""
+
+            right_m = re.search(
+                r'cate-24h-foot-home-sche-content__match--right[\s\S]*?<figcaption\b[^>]*>([\s\S]*?)</figcaption>',
+                li_html,
+                re.IGNORECASE,
+            )
+            away = strip_html_text(right_m.group(1)) if right_m else ""
+
+            score_a_m = re.search(r'match-fs_a\b[^>]*>([\s\S]*?)</span>', li_html, re.IGNORECASE)
+            score_b_m = re.search(r'match-fs_b\b[^>]*>([\s\S]*?)</span>', li_html, re.IGNORECASE)
+            score_a = strip_html_text(score_a_m.group(1)) if score_a_m else ""
+            score_b = strip_html_text(score_b_m.group(1)) if score_b_m else ""
+            score_raw = f"{score_a}-{score_b}" if score_a.isdigit() and score_b.isdigit() else ""
+
+            if dt_str and home and away:
+                entries.append((league, dt_str, home, score_raw, away, channel, status_hint))
+
+    return entries
+
+
+def normalize_team_key(name: str) -> str:
+    return re.sub(r"\W+", "", name.lower())
+
+
 def resolve_kickoff_ms(date_time_str: str, now_vn: datetime) -> Optional[int]:
-    m = re.search(r"(\d{1,2})/(\d{1,2})\s+(\d{1,2}):(\d{2})", date_time_str)
-    if not m:
+    m_dmy_hm = re.search(r"(\d{1,2})/(\d{1,2})\s+(\d{1,2}):(\d{2})", date_time_str)
+    m_hm_dmy = re.search(r"(\d{1,2}):(\d{2})\s+(\d{1,2})/(\d{1,2})", date_time_str)
+    if m_dmy_hm:
+        day, month, hour, minute = map(int, m_dmy_hm.groups())
+    elif m_hm_dmy:
+        hour, minute, day, month = map(int, m_hm_dmy.groups())
+    else:
         return None
-    day, month, hour, minute = map(int, m.groups())
     year = now_vn.year
     if now_vn.month == 12 and month == 1:
         year += 1
@@ -191,24 +289,30 @@ def parse_matches(html: str, now_vn: Optional[datetime] = None) -> List[dict]:
     win_end_ms = int(tomorrow_end.timestamp() * 1000)
     now_ms = int(now_vn.timestamp() * 1000)
 
+    raw_entries: List[Tuple[str, str, str, str, str, str, str]] = []
+    # 1. Modern livescore widget (<article class="cate-24h-foot-box-sche-table">) first
+    raw_entries.extend(extract_widget_entries(html))
+
+    # 2. Article table (<table class="tablenewsscroll">)
     parser = ScheduleTableParser()
     parser.feed(html)
-
     current_league = ""
-    matches: List[dict] = []
-    seen_ids = set()
-
     for row in parser.rows:
         if len(row) == 1:
             header = row[0].strip()
             if header:
                 current_league = header
             continue
-
         if len(row) != 5:
             continue
-
         dt_str, home, score_raw, away, channel = row
+        raw_entries.append((current_league, dt_str, home, score_raw, away, channel, ""))
+
+    matches: List[dict] = []
+    seen_ids = set()
+    seen_norm_keys = set()
+
+    for league, dt_str, home, score_raw, away, channel, status_hint in raw_entries:
         if not home or not away or dt_str.lower().startswith("thời gian"):
             continue
 
@@ -216,15 +320,18 @@ def parse_matches(html: str, now_vn: Optional[datetime] = None) -> List[dict]:
         if kickoff_ms is None or not (win_start_ms <= kickoff_ms <= win_end_ms):
             continue
 
-        rank, code, label = classify_match(current_league, home, away)
+        rank, code, label = classify_match(league, home, away)
 
         # Keep strictly TV360 / FPT / VTV broadcasts (or Vietnam national/youth teams)
         if not has_priority_channel(channel) and code != "VN_TEAM":
             continue
 
+        clean_channel = compact_priority_channel(channel)
         score_clean = re.sub(r"\s+", "", score_raw)
         has_score = bool(re.match(r"^\d+-\d+$", score_clean))
-        if has_score and kickoff_ms < now_ms - 115 * 60 * 1000:
+        if status_hint in ("LIVE", "FINISHED", "SCHEDULED"):
+            status = status_hint
+        elif has_score and kickoff_ms < now_ms - 115 * 60 * 1000:
             status = "FINISHED"
         elif has_score:
             status = "LIVE"
@@ -233,11 +340,13 @@ def parse_matches(html: str, now_vn: Optional[datetime] = None) -> List[dict]:
         else:
             status = "SCHEDULED"
 
+        norm_key = (kickoff_ms, normalize_team_key(home), normalize_team_key(away))
         uid_seed = f"{kickoff_ms}_{home}_{away}"
         match_id = "24H_" + hashlib.md5(uid_seed.encode("utf-8")).hexdigest()[:10]
-        if match_id in seen_ids:
+        if match_id in seen_ids or norm_key in seen_norm_keys:
             continue
         seen_ids.add(match_id)
+        seen_norm_keys.add(norm_key)
 
         matches.append(
             {
@@ -247,7 +356,7 @@ def parse_matches(html: str, now_vn: Optional[datetime] = None) -> List[dict]:
                 "homeTeam": home,
                 "awayTeam": away,
                 "kickoffMillis": kickoff_ms,
-                "channel": channel,
+                "channel": clean_channel,
                 "status": status,
                 "scoreText": score_clean if has_score else "",
                 "priorityRank": rank,

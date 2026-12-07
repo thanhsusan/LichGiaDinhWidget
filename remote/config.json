@@ -1,5 +1,5 @@
 {
-  "configVersion": 3,
+  "configVersion": 4,
   "updatedAt": "2026-12-07",
   "bongda24hUrl": "https://bongda24h.vn/bong-da/lich-thi-dau.html",
   "jsonFeedUrl": "https://raw.githubusercontent.com/thanhsusan/LichGiaDinhWidget/main/remote/football.json",
@@ -49,6 +49,8 @@
     "Vissel Kobe": "Vissel",
     "CA TP.HCM": "CA HCM",
     "Thép Xanh Nam Định": "Nam Định",
+    "SHB Đà Nẵng": "Đà Nẵng",
+    "Thể Công - Viettel": "Viettel",
     "Việt Nam": "VN",
     "U17 Nhật Bản": "U17 Nhật",
     "U17 Tây Ban Nha": "U17 TBN",
