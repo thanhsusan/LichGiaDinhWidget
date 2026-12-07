@@ -1,7 +1,20 @@
 {
-  "updatedAt": "2026-12-07 12:22:29 +0700",
+  "updatedAt": "2026-12-07 12:28:30 +0700",
   "source": "https://www.24h.com.vn/bong-da/lich-thi-dau-bong-da-hom-nay-moi-nhat-c48a364371.html",
   "matches": [
+    {
+      "id": "24H_acd5da92ae",
+      "leagueCode": "VLEAGUE",
+      "leagueLabel": "V-League",
+      "homeTeam": "SHB Đà Nẵng",
+      "awayTeam": "Thể Công - Viettel",
+      "kickoffMillis": 1796641200000,
+      "channel": "FPT Play, TV360",
+      "status": "SCHEDULED",
+      "scoreText": "",
+      "priorityRank": 2,
+      "isHot": true
+    },
     {
       "id": "24H_acb44f1488",
       "leagueCode": "HOT",
