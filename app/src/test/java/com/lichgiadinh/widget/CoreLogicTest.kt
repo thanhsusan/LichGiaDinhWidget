@@ -293,7 +293,7 @@ class CoreLogicTest {
         val cfgFile = listOf(File("../remote/config.json"), File("remote/config.json")).firstOrNull { it.exists() }
         assertNotNull("remote/config.json must exist", cfgFile)
         val cfg = RemoteConfigRepository.parseConfigJson(cfgFile!!.readText(StandardCharsets.UTF_8))
-        assertEquals(2, cfg.configVersion)
+        assertTrue(cfg.configVersion >= 2)
         assertTrue(cfg.remoteIcsUrl.contains("thanhsusan/LichGiaDinhWidget"))
         assertEquals("MU", FootballRepository.shortenTeamForWidget("Manchester United", cfg))
         assertEquals("FPT/360", FootballRepository.shortenChannelForWidget("FPT Play, TV360", cfg))

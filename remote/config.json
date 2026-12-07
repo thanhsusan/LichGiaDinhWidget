@@ -1,8 +1,8 @@
 {
-  "configVersion": 2,
-  "updatedAt": "2026-12-01",
+  "configVersion": 3,
+  "updatedAt": "2026-12-07",
   "bongda24hUrl": "https://bongda24h.vn/bong-da/lich-thi-dau.html",
-  "jsonFeedUrl": "",
+  "jsonFeedUrl": "https://raw.githubusercontent.com/thanhsusan/LichGiaDinhWidget/main/remote/football.json",
   "remoteIcsUrl": "https://raw.githubusercontent.com/thanhsusan/LichGiaDinhWidget/main/remote/lich_kieng_cu.ics",
   "remoteIcsVersion": 1,
   "announcement": "",
@@ -12,7 +12,10 @@
     "đt việt nam",
     "tuyển việt nam",
     "u23 việt nam",
-    "u22 việt nam"
+    "u22 việt nam",
+    "u20 việt nam",
+    "u19 việt nam",
+    "u17 việt nam"
   ],
   "vleagueLeagueIds": [25],
   "eplLeagueIds": [1],
@@ -46,7 +49,11 @@
     "Vissel Kobe": "Vissel",
     "CA TP.HCM": "CA HCM",
     "Thép Xanh Nam Định": "Nam Định",
-    "Việt Nam": "VN"
+    "Việt Nam": "VN",
+    "U17 Nhật Bản": "U17 Nhật",
+    "U17 Tây Ban Nha": "U17 TBN",
+    "U17 Argentina": "U17 Arg",
+    "U17 Bồ Đào Nha": "U17 BĐN"
   },
   "channelShortNames": {
     "FPT Play, TV360": "FPT/360",
