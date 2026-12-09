@@ -1,7 +1,20 @@
 {
-  "updatedAt": "2026-12-09 03:19:33 +0700",
+  "updatedAt": "2026-12-09 13:41:09 +0700",
   "source": "https://www.24h.com.vn/bong-da/lich-thi-dau-bong-da-hom-nay-moi-nhat-c48a364371.html",
   "matches": [
+    {
+      "id": "24H_801c09ef53",
+      "leagueCode": "HOT",
+      "leagueLabel": "C1",
+      "homeTeam": "Tampines",
+      "awayTeam": "Công An TP Hồ Chí Minh",
+      "kickoffMillis": 1796815800000,
+      "channel": "TV360",
+      "status": "SCHEDULED",
+      "scoreText": "",
+      "priorityRank": 5,
+      "isHot": true
+    },
     {
       "id": "24H_576faf11aa",
       "leagueCode": "HOT",
@@ -154,7 +167,7 @@
       "kickoffMillis": 1796760000000,
       "channel": "TV360",
       "status": "FINISHED",
-      "scoreText": "0-0",
+      "scoreText": "3-3",
       "priorityRank": 6,
       "isHot": true
     },
@@ -180,7 +193,7 @@
       "kickoffMillis": 1796760000000,
       "channel": "TV360",
       "status": "FINISHED",
-      "scoreText": "0-0",
+      "scoreText": "1-1",
       "priorityRank": 6,
       "isHot": true
     },
@@ -193,7 +206,7 @@
       "kickoffMillis": 1796760000000,
       "channel": "TV360",
       "status": "FINISHED",
-      "scoreText": "1-0",
+      "scoreText": "2-1",
       "priorityRank": 6,
       "isHot": true
     },
@@ -206,7 +219,7 @@
       "kickoffMillis": 1796760000000,
       "channel": "TV360",
       "status": "FINISHED",
-      "scoreText": "0-0",
+      "scoreText": "1-1",
       "priorityRank": 6,
       "isHot": true
     },
@@ -219,7 +232,7 @@
       "kickoffMillis": 1796760000000,
       "channel": "TV360",
       "status": "FINISHED",
-      "scoreText": "0-0",
+      "scoreText": "2-1",
       "priorityRank": 6,
       "isHot": true
     },
@@ -232,7 +245,7 @@
       "kickoffMillis": 1796760000000,
       "channel": "TV360",
       "status": "FINISHED",
-      "scoreText": "1-0",
+      "scoreText": "3-5",
       "priorityRank": 6,
       "isHot": true
     }
