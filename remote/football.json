@@ -1,7 +1,46 @@
 {
-  "updatedAt": "2026-12-10 06:23:21 +0700",
+  "updatedAt": "2026-12-10 21:19:54 +0700",
   "source": "https://www.24h.com.vn/bong-da/lich-thi-dau-bong-da-hom-nay-moi-nhat-c48a364371.html",
   "matches": [
+    {
+      "id": "24H_6faf4a91a9",
+      "leagueCode": "HOT",
+      "leagueLabel": "U17 WC",
+      "homeTeam": "U17 Tây Ban Nha",
+      "awayTeam": "U17 Senegal",
+      "kickoffMillis": 1796907600000,
+      "channel": "FPT Play",
+      "status": "SCHEDULED",
+      "scoreText": "",
+      "priorityRank": 4,
+      "isHot": true
+    },
+    {
+      "id": "24H_69a8358568",
+      "leagueCode": "HOT",
+      "leagueLabel": "U17 WC",
+      "homeTeam": "U17 Pháp",
+      "awayTeam": "U17 Italia",
+      "kickoffMillis": 1796914800000,
+      "channel": "FPT Play",
+      "status": "SCHEDULED",
+      "scoreText": "",
+      "priorityRank": 4,
+      "isHot": true
+    },
+    {
+      "id": "24H_dfc336c881",
+      "leagueCode": "HOT",
+      "leagueLabel": "C1",
+      "homeTeam": "Công An Hà Nội",
+      "awayTeam": "Svay Rieng",
+      "kickoffMillis": 1796905800000,
+      "channel": "TV360",
+      "status": "SCHEDULED",
+      "scoreText": "",
+      "priorityRank": 5,
+      "isHot": true
+    },
     {
       "id": "24H_a15c08d870",
       "leagueCode": "HOT",
