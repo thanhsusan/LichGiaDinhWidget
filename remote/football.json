@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-14 20:54:47 +0700",
+  "updatedAt": "2026-12-15 17:50:21 +0700",
   "source": "https://www.24h.com.vn/bong-da/lich-thi-dau-bong-da-hom-nay-moi-nhat-c48a364371.html",
   "matches": [
     {
@@ -10,35 +10,9 @@
       "awayTeam": "Tottenham Hotspur",
       "kickoffMillis": 1797278400000,
       "channel": "FPT Play",
-      "status": "SCHEDULED",
-      "scoreText": "",
-      "priorityRank": 3,
-      "isHot": true
-    },
-    {
-      "id": "24H_3f30ac40b4",
-      "leagueCode": "EPL",
-      "leagueLabel": "NHA",
-      "homeTeam": "Crystal Palace",
-      "awayTeam": "Manchester United",
-      "kickoffMillis": 1797188400000,
-      "channel": "FPT Play",
       "status": "FINISHED",
-      "scoreText": "2-1",
+      "scoreText": "2-0",
       "priorityRank": 3,
-      "isHot": true
-    },
-    {
-      "id": "24H_5b935e494d",
-      "leagueCode": "HOT",
-      "leagueLabel": "Bundesliga",
-      "homeTeam": "Werder Bremen",
-      "awayTeam": "Bayer 04 Leverkusen",
-      "kickoffMillis": 1797186600000,
-      "channel": "TV360",
-      "status": "FINISHED",
-      "scoreText": "0-3",
-      "priorityRank": 6,
       "isHot": true
     }
   ]
