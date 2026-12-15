@@ -45,6 +45,7 @@ import com.lichgiadinh.widget.core.FootballRepository
 import com.lichgiadinh.widget.core.ImageFrameHelper
 import com.lichgiadinh.widget.core.KiengCuRepository
 import com.lichgiadinh.widget.core.LunarCalendar
+import com.lichgiadinh.widget.core.MatchTimeBucket
 import com.lichgiadinh.widget.core.MemorialEvent
 import com.lichgiadinh.widget.core.PhotoFrameSize
 import com.lichgiadinh.widget.core.PhotoTapMode
@@ -901,58 +902,95 @@ class MainActivity : AppCompatActivity() {
             val fmt = SimpleDateFormat("HH:mm dd/MM", Locale.US).apply {
                 timeZone = TimeZone.getTimeZone("Asia/Ho_Chi_Minh")
             }
-            "Cập nhật lần cuối từ bongda24h.vn: ${fmt.format(Date(lastSync))}"
+            "Cập nhật lần cuối từ 24h.com.vn: ${fmt.format(Date(lastSync))}"
         } else {
-            "Chưa đồng bộ từ bongda24h.vn"
+            "Chưa đồng bộ từ 24h.com.vn"
         }
         findViewById<TextView>(R.id.tv_sync_status).text = syncStr
 
         val container = findViewById<LinearLayout>(R.id.container_football)
         container.removeAllViews()
-        val matches = FootballRepository.getDisplayMatches(prefs)
+        val nowMillis = System.currentTimeMillis()
+        val matches = FootballRepository.getDisplayMatches(prefs, nowMillis)
         if (matches.isEmpty()) {
-            container.addView(makeEmptyText("Chưa có trận nào hôm nay & ngày mai.\nBấm 'Cập nhật từ bongda24h.vn' hoặc '+ Thêm trận'."))
+            container.addView(makeEmptyText("Chưa có trận HOT nào hôm nay & ngày mai.\nBấm 'Cập nhật từ 24h.com.vn' hoặc '+ Thêm trận'."))
             return
         }
 
-        for (m in matches) {
-            val card = LinearLayout(this).apply {
-                orientation = LinearLayout.VERTICAL
-                setBackgroundResource(R.drawable.bg_card_dark)
-                setPadding(dp(14), dp(11), dp(14), dp(11))
-                layoutParams = LinearLayout.LayoutParams(
-                    LinearLayout.LayoutParams.MATCH_PARENT,
-                    LinearLayout.LayoutParams.WRAP_CONTENT
-                ).apply { bottomMargin = dp(8) }
-                setOnClickListener { showMatchOptionsDialog(m) }
-            }
+        val sectionOrder = listOf(
+            MatchTimeBucket.LIVE to "🔴 ĐANG DIỄN RA",
+            MatchTimeBucket.TODAY to "🔥 HÔM NAY",
+            MatchTimeBucket.TONIGHT_LATE to "🌙 ĐÊM NAY (RẠNG SÁNG MAI)",
+            MatchTimeBucket.TOMORROW to "📅 NGÀY MAI",
+            MatchTimeBucket.FINISHED to "✅ KẾT QUẢ ĐÃ ĐÁ"
+        )
+        val grouped = matches.groupBy { FootballRepository.classifyTimeBucket(it, nowMillis) }
+        var isFirstSection = true
 
-            val timeStr = FootballRepository.formatMatchDateTimeVN(m.kickoffMillis)
-            val statusTag = when (m.status) {
-                "LIVE" -> " • 🔴 LIVE ${m.scoreText}"
-                "FINISHED" -> " • FT ${m.scoreText}"
-                else -> ""
-            }
-            card.addView(TextView(this).apply {
-                text = "[${m.leagueLabel}] • $timeStr$statusTag"
+        for ((bucket, title) in sectionOrder) {
+            val list = grouped[bucket].orEmpty()
+            if (list.isEmpty()) continue
+
+            container.addView(TextView(this).apply {
+                text = title
                 setTextColor(Color.parseColor("#FFA73B"))
                 textSize = 12f
                 setTypeface(typeface, android.graphics.Typeface.BOLD)
+                setPadding(dp(2), if (isFirstSection) 0 else dp(10), 0, dp(6))
             })
-            card.addView(TextView(this).apply {
-                text = "${m.homeTeam}  vs  ${m.awayTeam}"
-                setTextColor(Color.WHITE)
-                textSize = 15f
-                setTypeface(typeface, android.graphics.Typeface.BOLD)
-                setPadding(0, dp(3), 0, 0)
-            })
-            card.addView(TextView(this).apply {
-                text = "📺 Kênh: ${m.channel.ifBlank { "Đang cập nhật" }}" + if (m.isManual) " (Tự thêm)" else ""
-                setTextColor(Color.parseColor("#9AA8BD"))
-                textSize = 12f
-                setPadding(0, dp(3), 0, 0)
-            })
-            container.addView(card)
+            isFirstSection = false
+
+            for (m in list) {
+                val card = LinearLayout(this).apply {
+                    orientation = LinearLayout.VERTICAL
+                    setBackgroundResource(R.drawable.bg_card_dark)
+                    setPadding(dp(14), dp(11), dp(14), dp(11))
+                    layoutParams = LinearLayout.LayoutParams(
+                        LinearLayout.LayoutParams.MATCH_PARENT,
+                        LinearLayout.LayoutParams.WRAP_CONTENT
+                    ).apply { bottomMargin = dp(8) }
+                    setOnClickListener { showMatchOptionsDialog(m) }
+                }
+
+                val leagueColor = when (m.leagueCode) {
+                    "VN_TEAM" -> "#FF8A65"
+                    "VLEAGUE" -> "#FFA73B"
+                    "EPL" -> "#64B5F6"
+                    else -> "#4DD0E1"
+                }
+                val timeStr = FootballRepository.formatMatchDateTimeVN(m.kickoffMillis)
+                val timePart = if (bucket == MatchTimeBucket.TONIGHT_LATE) "$timeStr (rạng sáng)" else timeStr
+                val statusTag = when (m.status) {
+                    "LIVE" -> if (m.scoreText.isNotBlank()) " • 🔴 LIVE ${m.scoreText}" else " • 🔴 LIVE"
+                    "FINISHED" -> if (m.scoreText.isNotBlank()) " • FT ${m.scoreText}" else " • FT"
+                    else -> ""
+                }
+                card.addView(TextView(this).apply {
+                    text = "[${m.leagueLabel}] • $timePart$statusTag"
+                    setTextColor(Color.parseColor(leagueColor))
+                    textSize = 12f
+                    setTypeface(typeface, android.graphics.Typeface.BOLD)
+                })
+                val matchup = if (m.scoreText.isNotBlank()) {
+                    "${m.homeTeam}   ${m.scoreText}   ${m.awayTeam}"
+                } else {
+                    "${m.homeTeam}  vs  ${m.awayTeam}"
+                }
+                card.addView(TextView(this).apply {
+                    text = matchup
+                    setTextColor(if (m.status == "FINISHED") Color.parseColor("#D5DFED") else Color.WHITE)
+                    textSize = 15f
+                    setTypeface(typeface, android.graphics.Typeface.BOLD)
+                    setPadding(0, dp(3), 0, 0)
+                })
+                card.addView(TextView(this).apply {
+                    text = "📺 Kênh: ${m.channel.ifBlank { "Đang cập nhật" }}" + if (m.isManual) " (Tự thêm)" else ""
+                    setTextColor(Color.parseColor("#9AA8BD"))
+                    textSize = 12f
+                    setPadding(0, dp(3), 0, 0)
+                })
+                container.addView(card)
+            }
         }
     }
 
@@ -961,12 +999,12 @@ class MainActivity : AppCompatActivity() {
             if (!silent) toast("Không có kết nối mạng")
             return
         }
-        if (!silent) findViewById<TextView>(R.id.tv_sync_status).text = "Đang tải lịch từ bongda24h.vn..."
+        if (!silent) findViewById<TextView>(R.id.tv_sync_status).text = "Đang tải lịch từ 24h.com.vn..."
         lifecycleScope.launch {
             val list = FootballRepository.syncMatches(this@MainActivity, prefs)
             renderFootballTab()
             refreshWidgetsNow()
-            if (!silent) toast("Đã cập nhật ${list.size} trận hôm nay & mai")
+            if (!silent) toast("Đã cập nhật ${list.size} trận HOT hôm nay & mai")
         }
     }
 

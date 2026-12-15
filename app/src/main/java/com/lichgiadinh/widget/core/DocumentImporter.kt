@@ -450,8 +450,8 @@ object DocumentImporter {
 
     private fun cleanMemorialTitle(raw: String): String {
         return raw
-            .replace(Regex("""(?i)\b(âm lịch|am lich|dương lịch|duong lich|âl|al|dl)\b"""), "")
-            .replace(Regex("""(?i)(?<![\p{L}])âm(?![\p{L}])"""), "")
+            .replace(Regex("""(?iu)(?<![\p{L}])(âm\s+lịch|am\s+lich|dương\s+lịch|duong\s+lich|âl|al|dl)(?![\p{L}])"""), "")
+            .replace(Regex("""(?iu)(?<![\p{L}])âm(?![\p{L}])"""), "")
             .replace(Regex("""^[\s\-–—:|•.,()\[\]]+"""), "")
             .replace(Regex("""[\s\-–—:|•.,()\[\]]+$"""), "")
             .replace(Regex("""\s{2,}"""), " ")

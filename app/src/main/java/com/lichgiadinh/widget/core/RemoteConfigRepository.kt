@@ -117,7 +117,9 @@ object RemoteConfigRepository {
             updatedAt = obj.optString("updatedAt", ""),
             bongda24hUrl = obj.optString("bongda24hUrl", "https://bongda24h.vn/bong-da/lich-thi-dau.html")
                 .ifBlank { "https://bongda24h.vn/bong-da/lich-thi-dau.html" },
-            jsonFeedUrl = obj.optString("jsonFeedUrl", "").trim(),
+            jsonFeedUrl = obj.optString("jsonFeedUrl", RemoteConfig.DEFAULT_JSON_FEED_URL)
+                .trim()
+                .ifBlank { RemoteConfig.DEFAULT_JSON_FEED_URL },
             teamShortNames = teamMap,
             channelShortNames = chMap,
             vnTeamKeywords = vnKeywords,

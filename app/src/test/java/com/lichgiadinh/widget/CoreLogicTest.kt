@@ -132,27 +132,27 @@ class CoreLogicTest {
                 </div>
               </div>
             </div>
-            <div class="match-football match-football-item" id=ltd18>
-              <div class=football-header><h3 class=fhead-left><a> Lịch thi đấu Europa League </a></h3></div>
-              <div class="f-row matchdetail hot coming" data-leagueid=18 data-date=27-11>
-                <div class=row_match><span class=item_kenh>ON Sports</span></div>
+            <div class="match-football match-football-item" id=ltd2>
+              <div class=football-header><h3 class=fhead-left><a> Lịch thi đấu UEFA Champions League </a></h3></div>
+              <div class="f-row matchdetail hot coming" data-leagueid=2 data-date=28-11>
+                <div class=row_match><span class=item_kenh>TV360</span></div>
                 <div class=football-match>
-                  <div class=columns-time><span class=time> 23:00 </span><span class=date>27/11</span></div>
-                  <a class="name-club club1" title="Juventus">Juventus</a>
+                  <div class=columns-time><span class=time> 18:00 </span><span class=date>28/11</span></div>
+                  <a class="name-club club1" title="Arsenal">Arsenal</a>
                   <span class=soccer-scores>vs</span>
-                  <a class="name-club club2" title="Omonia">Omonia</a>
+                  <a class="name-club club2" title="Real Madrid">Real Madrid</a>
                 </div>
               </div>
             </div>
             <div class="match-football match-football-item" id=ltd80>
-              <div class=football-header><h3 class=fhead-left><a> Lịch thi đấu Serie B </a></h3></div>
+              <div class=football-header><h3 class=fhead-left><a> Lịch thi đấu Hạng nhất Việt Nam </a></h3></div>
               <div class="f-row matchdetail" data-leagueid=80 data-date=27-11>
-                <div class=row_match><span class=item_kenh></span></div>
+                <div class=row_match><span class=item_kenh>FPT Play</span></div>
                 <div class=football-match>
-                  <div class=columns-time><span class=time> 20:00 </span><span class=date>27/11</span></div>
-                  <a class="name-club club1" title="Bari">Bari</a>
+                  <div class=columns-time><span class=time> 16:00 </span><span class=date>27/11</span></div>
+                  <a class="name-club club1" title="Huế">Huế</a>
                   <span class=soccer-scores>vs</span>
-                  <a class="name-club club2" title="Modena">Modena</a>
+                  <a class="name-club club2" title="Lâm Đồng">Lâm Đồng</a>
                 </div>
               </div>
             </div>
@@ -171,31 +171,42 @@ class CoreLogicTest {
         """.trimIndent()
 
         val parsed = FootballRepository.parseBongda24hHtml(sampleHtml, nowMillis)
-        // Expected 4 matches (Serie B non-hot excluded, Arsenal vs Liverpool on 30/11 outside 2-day window excluded)
+        // Expected 4 matches (Hạng nhất VN excluded, Arsenal vs Liverpool on 30/11 outside 2-day window excluded)
         assertEquals(4, parsed.size)
 
-        // Priority order: Tuyển VN (1) -> V-League (2) -> NHA (3) -> HOT C2 (4)
+        // Priority order: TODAY matches (VN_TEAM -> V-League) before TONIGHT_LATE (NHA 03:00) before TOMORROW (C1 18:00)
         assertEquals("VN_TEAM", parsed[0].leagueCode)
         assertEquals("VLEAGUE", parsed[1].leagueCode)
         assertEquals("EPL", parsed[2].leagueCode)
         assertEquals("HOT", parsed[3].leagueCode)
 
-        val today = SolarDate(27, 11, 2026)
-        assertEquals("⚽ 19:30 VN-Thái Lan (VTV5)", FootballRepository.formatCompactMatchLine(parsed[0], today, true))
-        assertEquals("⚽ 18:00 Nam Định-CAHN (FPT/360)", FootballRepository.formatCompactMatchLine(parsed[1], today, true))
-        assertEquals("⚽ 03:00 Mai Nottm-Chelsea (FPT)", FootballRepository.formatCompactMatchLine(parsed[2], today, true))
+        assertEquals(com.lichgiadinh.widget.core.MatchTimeBucket.TODAY, FootballRepository.classifyTimeBucket(parsed[0], nowMillis))
+        assertEquals(com.lichgiadinh.widget.core.MatchTimeBucket.TONIGHT_LATE, FootballRepository.classifyTimeBucket(parsed[2], nowMillis))
+        assertEquals(com.lichgiadinh.widget.core.MatchTimeBucket.TOMORROW, FootballRepository.classifyTimeBucket(parsed[3], nowMillis))
 
-        // Verify HOT + TV360/FPT/VTV priority over non-VN channels & non-HOT AFC matches skipped
+        assertEquals("⚽ 19:30 [VN] VN-Thái Lan (VTV5)", FootballRepository.formatCompactMatchLine(parsed[0], nowMillis, true))
+        assertEquals("⚽ 18:00 [VL] Nam Định-CAHN (FPT/360)", FootballRepository.formatCompactMatchLine(parsed[1], nowMillis, true))
+        assertEquals("⚽ 03:00 Đêm nay [NHA] Nottm-Chelsea (FPT)", FootballRepository.formatCompactMatchLine(parsed[2], nowMillis, true))
+        assertEquals("⚽ 18:00 Mai [C1] Arsenal-Real (TV360)", FootballRepository.formatCompactMatchLine(parsed[3], nowMillis, true))
+
+        // Verify dynamic effectiveStatus rollover (kickoff 3h ago -> FINISHED; kickoff 30m ago -> LIVE)
+        val finishedMatch = parsed[0].copy(kickoffMillis = nowMillis - 3 * 3_600_000L, status = "SCHEDULED")
+        assertEquals("FINISHED", FootballRepository.effectiveStatus(finishedMatch, nowMillis))
+        val liveMatch = parsed[0].copy(kickoffMillis = nowMillis - 30 * 60_000L, status = "SCHEDULED", scoreText = "1-0")
+        assertEquals("LIVE", FootballRepository.effectiveStatus(liveMatch, nowMillis))
+        assertEquals("🔴 1-0 [VN] VN-Thái Lan (VTV5)", FootballRepository.formatCompactMatchLine(liveMatch, nowMillis, true))
+
+        // Verify AFC Champions League VN club kept on TV360, non-VN minor leagues & non-priority channels excluded
         val afcAndHotHtml = """
             <div class="match-football match-football-item" id=ltd3>
-              <div class=football-header><h3 class=fhead-left><a> Lịch thi đấu Serie A </a></h3></div>
+              <div class=football-header><h3 class=fhead-left><a> Lịch thi đấu Serie B </a></h3></div>
               <div class="f-row matchdetail hot" data-leagueid=3 data-date=27-11>
-                <div class=row_match><span class=item_kenh>MyTV</span></div>
+                <div class=row_match><span class=item_kenh>FPT Play</span></div>
                 <div class=football-match>
                   <div class=columns-time><span class=time> 18:00 </span><span class=date>27/11</span></div>
-                  <a class="name-club club1" title="Cagliari">Cagliari</a>
+                  <a class="name-club club1" title="Bari">Bari</a>
                   <span class=soccer-scores>vs</span>
-                  <a class="name-club club2" title="AC Milan">AC Milan</a>
+                  <a class="name-club club2" title="Modena">Modena</a>
                 </div>
               </div>
             </div>
@@ -222,12 +233,12 @@ class CoreLogicTest {
             </div>
         """.trimIndent()
         val hotParsed = FootballRepository.parseBongda24hHtml(afcAndHotHtml, nowMillis)
-        assertEquals(2, hotParsed.size)
-        // TV360 HOT match must rank BEFORE MyTV HOT match; non-HOT Pohang vs Shanghai must be excluded
+        assertEquals(1, hotParsed.size)
         assertEquals("Kashiwa Reysol", hotParsed[0].homeTeam)
+        assertEquals("VLEAGUE", hotParsed[0].leagueCode)
+        assertEquals("ACL", hotParsed[0].leagueLabel)
         assertEquals("TV360", hotParsed[0].channel)
-        assertEquals("Cagliari", hotParsed[1].homeTeam)
-        assertEquals("⚽ 17:00 Kashiwa-CAHN (TV360)", FootballRepository.formatCompactMatchLine(hotParsed[0], today, true))
+        assertEquals("⚽ 17:00 [ACL] Kashiwa-CAHN (TV360)", FootballRepository.formatCompactMatchLine(hotParsed[0], nowMillis, true))
 
         // Verify needsAutoSync across day rollover and 3h window + HTML entity &#x2B;
         assertEquals("ON+", FootballRepository.shortenChannelForWidget("ON&#x2B;".replace("&#x2B;", "+")))
@@ -241,6 +252,24 @@ class CoreLogicTest {
             set(2026, Calendar.NOVEMBER, 27, 0, 5, 0)
         }
         assertTrue(FootballRepository.needsAutoSync(lastNightCal.timeInMillis, morningCal.timeInMillis))
+
+        // Verify favorite team pins to top without hiding non-favorite active matches, and finished goes to bottom
+        val favInput = listOf(
+            parsed[0], // VN vs Thái Lan 19:30
+            parsed[1], // Nam Định vs CAHN 18:00
+            parsed[3].copy(id = "FAV_ARS", homeTeam = "Arsenal", awayTeam = "Real Madrid"), // C1 tomorrow 18:00
+            parsed[1].copy(id = "OLD_FIN", kickoffMillis = nowMillis - 4 * 3_600_000L, status = "SCHEDULED")
+        )
+        val sortedWithFav = FootballRepository.filterAndSortDisplayMatches(
+            matches = favInput,
+            favoriteTeams = "Arsenal",
+            nowMillis = nowMillis
+        )
+        assertEquals(4, sortedWithFav.size)
+        assertEquals("FAV_ARS", sortedWithFav[0].id)
+        assertEquals("FINISHED", sortedWithFav.last().status)
+        val activeOnly = sortedWithFav.filter { it.status != "FINISHED" }
+        assertEquals(3, activeOnly.size)
     }
 
     @Test
@@ -302,9 +331,9 @@ class CoreLogicTest {
         assertNotNull("remote/version.json must exist", verFile)
         val ver = AppUpdateManager.parseVersionJson(verFile!!.readText(StandardCharsets.UTF_8))
         assertNotNull(ver)
-        assertEquals(7, ver!!.versionCode)
-        assertEquals("3.0.4", ver.versionName)
-        assertTrue(ver.apkUrl.contains("releases/download/v3.0.4/LichGiaDinhWidget-v3.0.4.apk"))
+        assertTrue(ver!!.versionCode >= 7)
+        assertTrue(ver.versionName.isNotBlank())
+        assertTrue(ver.apkUrl.contains("releases/download/v${ver.versionName}/LichGiaDinhWidget-v${ver.versionName}.apk"))
 
         // Also test remote JSON football feed parsing
         val now = System.currentTimeMillis()

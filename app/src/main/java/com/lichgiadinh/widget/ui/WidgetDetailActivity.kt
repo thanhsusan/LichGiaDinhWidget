@@ -14,9 +14,11 @@ import androidx.core.view.WindowInsetsControllerCompat
 import androidx.lifecycle.lifecycleScope
 import com.lichgiadinh.widget.R
 import com.lichgiadinh.widget.core.AppPrefs
+import com.lichgiadinh.widget.core.FootballMatch
 import com.lichgiadinh.widget.core.FootballRepository
 import com.lichgiadinh.widget.core.KiengCuRepository
 import com.lichgiadinh.widget.core.LunarCalendar
+import com.lichgiadinh.widget.core.MatchTimeBucket
 import com.lichgiadinh.widget.widget.WidgetUpdater
 import kotlinx.coroutines.launch
 import java.text.SimpleDateFormat
@@ -164,24 +166,66 @@ class WidgetDetailActivity : AppCompatActivity() {
 
         val matchContainer = findViewById<LinearLayout>(R.id.container_detail_matches)
         matchContainer.removeAllViews()
-        val matches = FootballRepository.getDisplayMatches(prefs)
+        val nowMillis = System.currentTimeMillis()
+        val matches = FootballRepository.getDisplayMatches(prefs, nowMillis)
         if (matches.isEmpty()) {
-            matchContainer.addView(makeLine("Không có trận nào hôm nay và ngày mai. Bấm '↻ Làm mới' để tải từ bongda24h.vn.", "#8E9DB2"))
+            matchContainer.addView(
+                makeLine(
+                    "Không có trận HOT nào hôm nay và ngày mai. Bấm '↻ Làm mới' để tải từ 24h.com.vn.",
+                    "#8E9DB2"
+                )
+            )
         } else {
-            for (m in matches) {
-                val dt = FootballRepository.formatMatchDateTimeVN(m.kickoffMillis)
-                val statusStr = when (m.status) {
-                    "LIVE" -> " 🔴 LIVE ${m.scoreText}"
-                    "FINISHED" -> " (FT ${m.scoreText})"
-                    else -> ""
+            val sectionOrder = listOf(
+                MatchTimeBucket.LIVE to "🔴 ĐANG DIỄN RA",
+                MatchTimeBucket.TODAY to "🔥 HÔM NAY",
+                MatchTimeBucket.TONIGHT_LATE to "🌙 ĐÊM NAY (RẠNG SÁNG MAI)",
+                MatchTimeBucket.TOMORROW to "📅 NGÀY MAI",
+                MatchTimeBucket.FINISHED to "✅ KẾT QUẢ ĐÃ ĐÁ"
+            )
+            val grouped = matches.groupBy { FootballRepository.classifyTimeBucket(it, nowMillis) }
+            val padTopSection = (8 * resources.displayMetrics.density).toInt()
+            var isFirstSection = true
+            for ((bucket, title) in sectionOrder) {
+                val list = grouped[bucket].orEmpty()
+                if (list.isEmpty()) continue
+                val header = makeLine(title, "#FFA73B", bold = true, sizeSp = 12f).apply {
+                    setPadding(0, if (isFirstSection) 0 else padTopSection, 0, padTopSection / 2)
                 }
-                val ch = if (m.channel.isNotBlank()) " • Kênh: ${m.channel}" else ""
-                matchContainer.addView(
-                    makeLine("⚽ [${m.leagueLabel}] $dt$statusStr", "#FFA73B", bold = true, sizeSp = 12.5f)
-                )
-                matchContainer.addView(
-                    makeLine("    ${m.homeTeam} vs ${m.awayTeam}$ch", "#FFFFFF", sizeSp = 13.5f)
-                )
+                isFirstSection = false
+                matchContainer.addView(header)
+
+                for (m in list) {
+                    val leagueColor = when (m.leagueCode) {
+                        "VN_TEAM" -> "#FF8A65"
+                        "VLEAGUE" -> "#FFA73B"
+                        "EPL" -> "#64B5F6"
+                        else -> "#4DD0E1"
+                    }
+                    val dt = FootballRepository.formatMatchDateTimeVN(m.kickoffMillis)
+                    val timePart = if (bucket == MatchTimeBucket.TONIGHT_LATE) "$dt (rạng sáng)" else dt
+                    val statusStr = when (m.status) {
+                        "LIVE" -> if (m.scoreText.isNotBlank()) " • 🔴 LIVE ${m.scoreText}" else " • 🔴 LIVE"
+                        "FINISHED" -> if (m.scoreText.isNotBlank()) " • FT ${m.scoreText}" else " • FT"
+                        else -> ""
+                    }
+                    matchContainer.addView(
+                        makeLine("[${m.leagueLabel}] • $timePart$statusStr", leagueColor, bold = true, sizeSp = 12f)
+                    )
+                    val matchup = if (m.scoreText.isNotBlank()) {
+                        "    ${m.homeTeam}   ${m.scoreText}   ${m.awayTeam}"
+                    } else {
+                        "    ${m.homeTeam}  vs  ${m.awayTeam}"
+                    }
+                    matchContainer.addView(
+                        makeLine(matchup, if (m.status == "FINISHED") "#D5DFED" else "#FFFFFF", bold = true, sizeSp = 13.5f)
+                    )
+                    if (m.channel.isNotBlank()) {
+                        matchContainer.addView(
+                            makeLine("    📺 ${m.channel}", "#9AA8BD", sizeSp = 12f)
+                        )
+                    }
+                }
             }
         }
     }

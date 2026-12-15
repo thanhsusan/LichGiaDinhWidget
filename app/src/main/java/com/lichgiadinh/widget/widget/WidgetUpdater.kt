@@ -77,36 +77,41 @@ object WidgetUpdater {
                 rv.setViewVisibility(R.id.tv_memorial, View.GONE)
             }
 
-            // 3. Football distribution: balance left column & full-width bottom line
+            // 3. Football distribution: balance left column & full-width bottom line (hide FINISHED on compact)
             if (state.showFootball) {
-                val allowed = state.matches.take(state.compactMaxMatches)
+                val allowed = state.activeMatches.take(state.compactMaxMatches)
                 if (allowed.isEmpty()) {
                     rv.setViewVisibility(R.id.tv_match_1, View.VISIBLE)
-                    rv.setTextViewText(R.id.tv_match_1, "⚽ Không có trận HOT hôm nay/mai")
+                    val emptyMsg = if (state.finishedMatches.isNotEmpty()) {
+                        "⚽ Hết trận sắp đá • Bấm xem ${state.finishedMatches.size} kết quả"
+                    } else {
+                        "⚽ Hôm nay & mai chưa có trận HOT"
+                    }
+                    rv.setTextViewText(R.id.tv_match_1, emptyMsg)
                     rv.setViewVisibility(R.id.tv_match_2, View.GONE)
                     rv.setViewVisibility(R.id.tv_match_bottom, View.GONE)
                 } else {
                     val hasBothSpecial = state.kiengCu != null && m0 != null
                     if (hasBothSpecial) {
                         // Left already has 2 special lines -> put 1 match on left, 1 on full-width bottom
-                        bindMatchLine(rv, R.id.tv_match_1, allowed.getOrNull(0), state.todaySolar, state.showMatchChannel, state.remoteConfig)
+                        bindMatchLine(rv, R.id.tv_match_1, allowed.getOrNull(0), state.nowMillis, state.showMatchChannel, state.remoteConfig)
                         rv.setViewVisibility(R.id.tv_match_2, View.GONE)
-                        bindMatchLine(rv, R.id.tv_match_bottom, allowed.getOrNull(1), state.todaySolar, state.showMatchChannel, state.remoteConfig)
+                        bindMatchLine(rv, R.id.tv_match_bottom, allowed.getOrNull(1), state.nowMillis, state.showMatchChannel, state.remoteConfig)
                     } else if (allowed.size <= 2) {
                         // Keep 1 match on left + 1 on full-width bottom if Kiêng cữ or Ngày ĐB is shown,
                         // or both cleanly on left with full wrapping when space allows
-                        bindMatchLine(rv, R.id.tv_match_1, allowed.getOrNull(0), state.todaySolar, state.showMatchChannel, state.remoteConfig)
+                        bindMatchLine(rv, R.id.tv_match_1, allowed.getOrNull(0), state.nowMillis, state.showMatchChannel, state.remoteConfig)
                         if (state.kiengCu != null || m0 != null) {
                             rv.setViewVisibility(R.id.tv_match_2, View.GONE)
-                            bindMatchLine(rv, R.id.tv_match_bottom, allowed.getOrNull(1), state.todaySolar, state.showMatchChannel, state.remoteConfig)
+                            bindMatchLine(rv, R.id.tv_match_bottom, allowed.getOrNull(1), state.nowMillis, state.showMatchChannel, state.remoteConfig)
                         } else {
-                            bindMatchLine(rv, R.id.tv_match_2, allowed.getOrNull(1), state.todaySolar, state.showMatchChannel, state.remoteConfig)
+                            bindMatchLine(rv, R.id.tv_match_2, allowed.getOrNull(1), state.nowMillis, state.showMatchChannel, state.remoteConfig)
                             rv.setViewVisibility(R.id.tv_match_bottom, View.GONE)
                         }
                     } else {
-                        bindMatchLine(rv, R.id.tv_match_1, allowed.getOrNull(0), state.todaySolar, state.showMatchChannel, state.remoteConfig)
-                        bindMatchLine(rv, R.id.tv_match_2, allowed.getOrNull(1), state.todaySolar, state.showMatchChannel, state.remoteConfig)
-                        bindMatchLine(rv, R.id.tv_match_bottom, allowed.getOrNull(2), state.todaySolar, state.showMatchChannel, state.remoteConfig)
+                        bindMatchLine(rv, R.id.tv_match_1, allowed.getOrNull(0), state.nowMillis, state.showMatchChannel, state.remoteConfig)
+                        bindMatchLine(rv, R.id.tv_match_2, allowed.getOrNull(1), state.nowMillis, state.showMatchChannel, state.remoteConfig)
+                        bindMatchLine(rv, R.id.tv_match_bottom, allowed.getOrNull(2), state.nowMillis, state.showMatchChannel, state.remoteConfig)
                     }
                 }
             } else {
@@ -176,14 +181,22 @@ object WidgetUpdater {
                 val matchViews = listOf(
                     R.id.tv_match_1, R.id.tv_match_2, R.id.tv_match_3, R.id.tv_match_4, R.id.tv_match_5
                 )
-                if (state.matches.isEmpty()) {
-                    rv.setViewVisibility(R.id.tv_match_1, View.VISIBLE)
-                    rv.setTextViewText(R.id.tv_match_1, "⚽ Chưa có trận hôm nay/mai • Bấm xem chi tiết")
-                    matchViews.drop(1).forEach { rv.setViewVisibility(it, View.GONE) }
-                } else {
+                if (state.activeMatches.isNotEmpty()) {
+                    rv.setTextViewText(R.id.tv_section_football, "BÓNG ĐÁ HOT • ĐANG ĐÁ & SẮP ĐÁ")
                     matchViews.forEachIndexed { idx, viewId ->
-                        bindMatchLine(rv, viewId, state.matches.getOrNull(idx), state.todaySolar, state.showMatchChannel, state.remoteConfig)
+                        bindMatchLine(rv, viewId, state.activeMatches.getOrNull(idx), state.nowMillis, state.showMatchChannel, state.remoteConfig)
                     }
+                } else if (state.finishedMatches.isNotEmpty()) {
+                    rv.setTextViewText(R.id.tv_section_football, "BÓNG ĐÁ • KẾT QUẢ HÔM NAY")
+                    val recentFinished = state.finishedMatches.take(3)
+                    matchViews.forEachIndexed { idx, viewId ->
+                        bindMatchLine(rv, viewId, recentFinished.getOrNull(idx), state.nowMillis, state.showMatchChannel, state.remoteConfig)
+                    }
+                } else {
+                    rv.setTextViewText(R.id.tv_section_football, "BÓNG ĐÁ HOT • ĐANG ĐÁ & SẮP ĐÁ")
+                    rv.setViewVisibility(R.id.tv_match_1, View.VISIBLE)
+                    rv.setTextViewText(R.id.tv_match_1, "⚽ Hôm nay & mai chưa có trận HOT • Bấm xem chi tiết")
+                    matchViews.drop(1).forEach { rv.setViewVisibility(it, View.GONE) }
                 }
             } else {
                 rv.setViewVisibility(R.id.layout_lists_area, View.GONE)
@@ -221,13 +234,13 @@ object WidgetUpdater {
         rv: RemoteViews,
         viewId: Int,
         match: FootballMatch?,
-        todaySolar: SolarDate,
+        nowMillis: Long,
         showChannel: Boolean,
         remoteConfig: RemoteConfig
     ) {
         if (match != null) {
             rv.setViewVisibility(viewId, View.VISIBLE)
-            rv.setTextViewText(viewId, FootballRepository.formatCompactMatchLine(match, todaySolar, showChannel, remoteConfig))
+            rv.setTextViewText(viewId, FootballRepository.formatCompactMatchLine(match, nowMillis, showChannel, remoteConfig))
         } else {
             rv.setViewVisibility(viewId, View.GONE)
         }
@@ -366,7 +379,9 @@ object WidgetUpdater {
         val showFootball: Boolean,
         val showMatchChannel: Boolean,
         val compactMaxMatches: Int,
-        val matches: List<FootballMatch>,
+        val activeMatches: List<FootballMatch>,
+        val finishedMatches: List<FootballMatch>,
+        val nowMillis: Long,
         val showPhotoFrame: Boolean,
         val photoFrameSize: PhotoFrameSize,
         val squareBitmap: Bitmap,
@@ -382,6 +397,7 @@ object WidgetUpdater {
     private fun buildSnapshot(context: Context): WidgetSnapshot {
         val prefs = AppPrefs(context)
         val remoteConfig = RemoteConfigRepository.getCachedConfig(prefs)
+        val now = System.currentTimeMillis()
         val solar = LunarCalendar.todaySolarVN()
         val lunar = LunarCalendar.convertSolar2Lunar(solar.day, solar.month, solar.year)
         val shortDay = LunarCalendar.getShortWeekdayName(solar)
@@ -413,14 +429,18 @@ object WidgetUpdater {
             emptyList()
         }
 
-        val matches = if (prefs.showFootball) {
-            FootballRepository.getDisplayMatches(prefs)
+        val activeMatches = if (prefs.showFootball) {
+            FootballRepository.getWidgetMatches(prefs, now)
+        } else {
+            emptyList()
+        }
+        val finishedMatches = if (prefs.showFootball) {
+            FootballRepository.getFinishedMatches(prefs, now)
         } else {
             emptyList()
         }
 
         val hasFeatured = ImageFrameHelper.hasFeaturedPhoto(context)
-        val now = System.currentTimeMillis()
         if (prefs.isShowingQrInWidget && prefs.qrWidgetExpireMillis in 1..now) {
             prefs.isShowingQrInWidget = false
             prefs.qrWidgetExpireMillis = 0L
@@ -460,7 +480,9 @@ object WidgetUpdater {
             showFootball = prefs.showFootball,
             showMatchChannel = prefs.showMatchChannel,
             compactMaxMatches = prefs.compactMaxMatches,
-            matches = matches,
+            activeMatches = activeMatches,
+            finishedMatches = finishedMatches,
+            nowMillis = now,
             showPhotoFrame = prefs.showPhotoFrame,
             photoFrameSize = prefs.photoFrameSize,
             squareBitmap = bitmap,

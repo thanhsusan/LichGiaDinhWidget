@@ -217,7 +217,7 @@
                 <TextView
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:text="BÓNG ĐÁ HÔM NAY &amp; NGÀY MAI (BONGDA24H.VN)"
+                    android:text="BÓNG ĐÁ HOT HÔM NAY &amp; ĐÊM NAY (24H.COM.VN)"
                     android:textColor="#FFA73B"
                     android:textSize="11sp"
                     android:textStyle="bold" />

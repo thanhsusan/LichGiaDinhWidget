@@ -318,7 +318,7 @@
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:buttonTint="#FFA73B"
-                        android:text="Hiện Bóng Đá hôm nay &amp; mai (bongda24h.vn)"
+                        android:text="Hiện Bóng Đá HOT hôm nay &amp; đêm nay (24h.com.vn)"
                         android:textColor="#FFFFFF"
                         android:textSize="14sp"
                         android:textStyle="bold" />
@@ -428,7 +428,7 @@
                         android:layout_height="40dp"
                         android:layout_marginTop="6dp"
                         android:background="@drawable/bg_btn_secondary"
-                        android:hint="Lọc đội yêu thích (tùy chọn: Việt Nam, MU, Chelsea...)"
+                        android:hint="Ghim đội yêu thích lên đầu (VD: Việt Nam, MU, Arsenal...)"
                         android:paddingStart="12dp"
                         android:paddingEnd="12dp"
                         android:singleLine="true"
@@ -838,7 +838,7 @@
                     <TextView
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:text="NGUỒN BONGDA24H.VN • HÔM NAY &amp; NGÀY MAI"
+                        android:text="NGUỒN 24H.COM.VN • HÔM NAY &amp; ĐÊM NAY"
                         android:textColor="#FFA73B"
                         android:textSize="11sp"
                         android:textStyle="bold" />
@@ -847,7 +847,7 @@
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:layout_marginTop="4dp"
-                        android:text="Ưu tiên: Tuyển VN → V-League → Ngoại hạng Anh → Trận HOT"
+                        android:text="Ưu tiên: Tuyển VN → V-League → Ngoại hạng Anh → Cúp C1 (TV360/FPT/VTV)"
                         android:textColor="#B8C4D6"
                         android:textSize="12sp" />
 
@@ -864,7 +864,7 @@
                             android:layout_marginEnd="6dp"
                             android:layout_weight="1.4"
                             android:background="@drawable/bg_btn_accent"
-                            android:text="Cập nhật từ bongda24h.vn"
+                            android:text="Cập nhật từ 24h.com.vn"
                             android:textAllCaps="false"
                             android:textColor="#141821"
                             android:textSize="13sp"

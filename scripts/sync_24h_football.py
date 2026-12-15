@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
 """
 Fetches today & tomorrow football fixtures from 24h.com.vn,
-keeps matches broadcast on TV360 / FPT / VTV (plus Vietnam national/youth teams),
-prioritizes Tuyển VN -> V-League -> Ngoại hạng Anh -> HOT,
-and writes remote/football.json for LichGiaDinhWidget.
+keeps ĐT VN / tuyển U VN (all matches), plus V-League 1 / Cúp QG / VN clubs in cups,
+Ngoại hạng Anh (NHA), and UEFA Champions League (C1) broadcast on TV360 / FPT / VTV,
+drops minor leagues and broken labels, and writes remote/football.json.
 """
 
 from __future__ import annotations
@@ -13,6 +13,8 @@ import html as html_lib
 import json
 import os
 import re
+import time
+import urllib.error
 import urllib.request
 from datetime import datetime, timedelta, timezone
 from html.parser import HTMLParser
@@ -20,6 +22,53 @@ from typing import List, Optional, Tuple
 
 URL_24H = "https://www.24h.com.vn/bong-da/lich-thi-dau-bong-da-hom-nay-moi-nhat-c48a364371.html"
 VN_TZ = timezone(timedelta(hours=7))
+
+VN_CLUB_KEYWORDS = (
+    "công an hà nội",
+    "cahn",
+    "thép xanh nam định",
+    "nam định",
+    "hà nội",
+    "thể công",
+    "viettel",
+    "công an tp",
+    "ca tp.hcm",
+    "hải phòng",
+    "bình dương",
+    "thanh hóa",
+    "sông lam nghệ an",
+    "slna",
+    "hoàng anh gia lai",
+    "hagl",
+    "shb đà nẵng",
+    "hồng lĩnh hà tĩnh",
+    "quảng nam",
+    "bình định",
+    "ninh bình",
+    "pvf-cand",
+)
+
+EXCLUDED_COMPETITION_KEYWORDS = (
+    "hạng nhất",
+    "v.league 2",
+    "v-league 2",
+    "hạng nhì",
+    "2. bundesliga",
+    "bundesliga 2",
+    "hạng 2 đức",
+    "championship",
+    "league one",
+    "league two",
+    "serie b",
+    "la liga 2",
+    "segunda",
+    "ligue 2",
+    "conference league",
+    "cúp c3",
+    "europa league",
+    "nữ",
+    "women",
+)
 
 
 class ScheduleTableParser(HTMLParser):
@@ -86,8 +135,18 @@ def fetch_html(url: str) -> str:
             "Accept-Language": "vi-VN,vi;q=0.9,en;q=0.8",
         },
     )
-    with urllib.request.urlopen(req, timeout=25) as resp:
-        return resp.read().decode("utf-8", errors="replace")
+    backoffs = [2, 5]
+    last_err: Optional[Exception] = None
+    for attempt in range(len(backoffs) + 1):
+        try:
+            with urllib.request.urlopen(req, timeout=25) as resp:
+                return resp.read().decode("utf-8", errors="replace")
+        except (urllib.error.URLError, TimeoutError, OSError) as err:
+            last_err = err
+            if attempt < len(backoffs):
+                time.sleep(backoffs[attempt])
+    assert last_err is not None
+    raise last_err
 
 
 def has_priority_channel(channel: str) -> bool:
@@ -95,73 +154,148 @@ def has_priority_channel(channel: str) -> bool:
     return ("tv360" in ch) or ("fpt" in ch) or ("vtv" in ch)
 
 
-def classify_match(league: str, home: str, away: str) -> Tuple[int, str, str]:
-    lg_low = league.lower()
-    teams_low = f"{home} {away}".lower()
-    combined = f"{lg_low} {teams_low}"
-
-    is_vleague = (
-        "v-league" in lg_low
-        or "v.league" in lg_low
-        or "vđqg việt nam" in lg_low
-        or "cúp quốc gia" in lg_low
+def clean_league_title(raw: str) -> str:
+    cleaned = re.sub(r"\s+", " ", html_lib.unescape(raw or "")).strip()
+    prefixes = (
+        r"lịch thi đấu",
+        r"lịch phát sóng",
+        r"trực tiếp",
+        r"kết quả",
+        r"bóng đá",
     )
+    pattern = re.compile(r"^(?:" + "|".join(prefixes) + r")(?:\s+|$)", re.IGNORECASE)
+    while True:
+        updated = pattern.sub("", cleaned).strip(" :-•|")
+        if updated == cleaned:
+            break
+        cleaned = updated
+    return cleaned
+
+
+def _contains_vn_club(teams_low: str) -> bool:
+    return any(kw in teams_low for kw in VN_CLUB_KEYWORDS)
+
+
+def classify_match(
+    league: str,
+    home: str,
+    away: str,
+    href_hint: str = "",
+) -> Optional[Tuple[int, str, str, bool]]:
+    """
+    Returns (priorityRank, leagueCode, leagueLabel, isHot) or None to drop minor/irrelevant leagues.
+    """
+    cleaned_lg = clean_league_title(league)
+    lg_low = cleaned_lg.lower()
+    raw_lg_low = (league or "").lower()
+    href_low = (href_hint or "").lower()
+    combined_lg = f"{lg_low} {raw_lg_low} {href_low}".strip()
+    teams_low = f"{home} {away}".lower()
+    combined = f"{combined_lg} {teams_low}"
+
+    is_vleague_or_cup = (
+        "v-league" in combined_lg
+        or "v.league" in combined_lg
+        or "vđqg việt nam" in combined_lg
+        or "cúp quốc gia" in combined_lg
+        or "siêu cúp quốc gia" in combined_lg
+    )
+    is_hang_nhat = (
+        "hạng nhất" in combined_lg
+        or "v.league 2" in combined_lg
+        or "v-league 2" in combined_lg
+        or "hạng nhì" in combined_lg
+    )
+
+    # 1. Vietnam national / youth / women's teams (always kept, regardless of channel)
     is_vn_team = (
-        not is_vleague
-        and "hạng nhất" not in lg_low
+        not is_vleague_or_cup
+        and not is_hang_nhat
         and (
             "việt nam" in teams_low
             or "vietnam" in teams_low
-            or "đt việt nam" in lg_low
-            or "tuyển việt nam" in lg_low
+            or "đt việt nam" in combined_lg
+            or "tuyển việt nam" in combined_lg
         )
     )
     if is_vn_team:
-        return 1, "VN_TEAM", "ĐT VN"
-
-    if is_vleague:
-        return 2, "VLEAGUE", "V-League"
-
-    if "ngoại hạng anh" in lg_low or "premier league" in lg_low:
-        return 3, "EPL", "NHA"
-
-    # 4. Các tuyển U (U23/U22/U21/U20/U19/U17, SEA Games)
-    u_match = re.search(r"\bu(17|19|20|21|22|23)\b", combined)
-    if u_match or "sea games" in lg_low:
-        if "u17 world cup" in lg_low:
-            label = "U17 WC"
-        elif "sea games" in lg_low:
-            label = "SEA Games"
-        elif u_match:
-            label = f"U{u_match.group(1)}"
+        u_match = re.search(r"\bu(17|19|20|22|23)\b", combined)
+        if u_match:
+            label = f"U{u_match.group(1)} VN"
+        elif "nữ" in combined or "women" in combined:
+            label = "Nữ VN"
         else:
-            label = "Tuyển U"
-        return 4, "HOT", label
+            label = "ĐT VN"
+        return 1, "VN_TEAM", label, True
 
-    # 5. Cúp C1 châu Âu (UEFA Champions League)
-    if "uefa champions league" in lg_low or (
-        "cúp c1" in lg_low and "châu á" not in lg_low and "afc" not in lg_low
+    has_vn_club = _contains_vn_club(teams_low)
+
+    # 2. Rank 2: V-League 1 / Cúp QG / VN clubs in ASEAN & AFC cups (check before generic C2 rejection)
+    if (
+        (
+            "v-league" in combined_lg
+            or "v.league" in combined_lg
+            or "vđqg việt nam" in combined_lg
+            or "v-league-1" in href_low
+            or "vleague" in href_low
+        )
+        and not is_hang_nhat
     ):
-        return 5, "HOT", "C1"
+        return 2, "VLEAGUE", "V-League", True
 
-    # 6. Trận HOT khác
-    if "afc champions league" in lg_low or "cúp c1 châu á" in lg_low:
-        label = "ACL"
-    elif "europa league" in lg_low:
-        label = "C2"
-    elif "la liga" in lg_low or "tây ban nha" in lg_low:
-        label = "LaLiga"
-    elif "serie a" in lg_low or "italia" in lg_low:
-        label = "Serie A"
-    elif "bundesliga" in lg_low or "đức" in lg_low:
-        label = "Bundesliga"
-    elif "ligue 1" in lg_low or "pháp" in lg_low:
-        label = "Ligue 1"
-    else:
-        short = re.split(r"\s*-\s*", league)[0].strip()
-        label = short[:12] if short else "HOT"
+    if "cúp quốc gia" in combined_lg and (has_vn_club or "việt nam" in combined_lg):
+        return 2, "VLEAGUE", "Cúp QG", True
 
-    return 6, "HOT", label
+    if ("đông nam á" in combined_lg or "asean club" in combined_lg or "shopee" in combined_lg) and has_vn_club:
+        return 2, "VLEAGUE", "C1 ĐNA", True
+
+    if ("afc" in combined_lg or "châu á" in combined_lg) and has_vn_club:
+        return 2, "VLEAGUE", "ACL", True
+
+    # 3. Explicitly reject minor & excluded competitions
+    if any(kw in combined_lg for kw in EXCLUDED_COMPETITION_KEYWORDS):
+        return None
+    if "cúp c2" in combined_lg and "châu á" not in combined_lg and "afc" not in combined_lg:
+        return None
+    if re.search(r"\bu(17|18|19|20|21|22|23)\b", combined):
+        return None
+
+    # 4. Rank 3: Ngoại hạng Anh (English Premier League)
+    if (
+        "ngoại hạng anh" in combined_lg
+        or "premier league" in combined_lg
+        or "ngoai-hang-anh" in href_low
+    ) and not any(
+        bad in combined_lg
+        for bad in (
+            "scotland",
+            "nga",
+            "thái",
+            "campuchia",
+            "malaysia",
+            "indonesia",
+            "singapore",
+            "hồng kông",
+            "premier league 2",
+            "hạng 2",
+        )
+    ):
+        return 3, "EPL", "NHA", True
+
+    # 5. Rank 4: UEFA Champions League (C1)
+    if (
+        "uefa champions league" in combined_lg
+        or "champions league" in combined_lg
+        or "cúp c1" in combined_lg
+        or "cup-c1" in href_low
+        or "champions-league" in href_low
+    ) and not any(
+        bad in combined_lg
+        for bad in ("afc", "châu á", "đông nam á", "asean", "youth", "concacaf", "caf", "ofc")
+    ):
+        return 4, "HOT", "C1", True
+
+    return None
 
 
 def compact_priority_channel(channel: str) -> str:
@@ -182,22 +316,44 @@ def strip_html_text(fragment: str) -> str:
     return re.sub(r"\s+", " ", html_lib.unescape(text)).strip()
 
 
-def extract_widget_entries(html: str) -> List[Tuple[str, str, str, str, str, str, str]]:
+def extract_widget_entries(html: str) -> List[Tuple[str, str, str, str, str, str, str, str]]:
     """
     Parses <article class="cate-24h-foot-box-sche-table"> livescore blocks.
-    Returns tuples: (league, dt_str, home, score_raw, away, channel, status_hint)
+    Returns tuples: (league, dt_str, home, score_raw, away, channel, status_hint, href_hint)
     """
-    entries: List[Tuple[str, str, str, str, str, str, str]] = []
+    entries: List[Tuple[str, str, str, str, str, str, str, str]] = []
     article_re = re.compile(
         r'<article\b[^>]*class="[^"]*\bcate-24h-foot-box-sche-table\b[^"]*"[^>]*>([\s\S]*?)</article>',
         re.IGNORECASE,
     )
-    li_re = re.compile(r'<li\b([^>]*)>([\s\S]*?)</li>', re.IGNORECASE)
+    li_re = re.compile(r"<li\b([^>]*)>([\s\S]*?)</li>", re.IGNORECASE)
 
     for art_m in article_re.finditer(html):
         art_html = art_m.group(1)
-        h2_m = re.search(r"<h2\b[^>]*>([\s\S]*?)</h2>", art_html, re.IGNORECASE)
-        league = strip_html_text(h2_m.group(1)) if h2_m else ""
+        header_section = art_html.split("<ul", 1)[0]
+        h2_m = re.search(r"<h2\b[^>]*>([\s\S]*?)</h2>", header_section, re.IGNORECASE)
+        league_h2 = strip_html_text(h2_m.group(1)) if h2_m else ""
+
+        href_parts: List[str] = []
+        title_parts: List[str] = []
+        for a_m in re.finditer(r"<a\b([^>]*)>([\s\S]*?)</a>", header_section, re.IGNORECASE):
+            attrs_str = a_m.group(1)
+            href_m = re.search(r'href\s*=\s*["\']([^"\']+)["\']', attrs_str, re.IGNORECASE)
+            title_m = re.search(r'title\s*=\s*["\']([^"\']+)["\']', attrs_str, re.IGNORECASE)
+            if href_m:
+                href_parts.append(href_m.group(1))
+            if title_m:
+                title_parts.append(html_lib.unescape(title_m.group(1)).strip())
+            inner_a = strip_html_text(a_m.group(2))
+            if inner_a:
+                title_parts.append(inner_a)
+
+        league_candidates = [league_h2] + title_parts
+        league = next(
+            (cand for cand in league_candidates if clean_league_title(cand)),
+            league_h2 or (title_parts[0] if title_parts else ""),
+        )
+        href_hint = " ".join(href_parts + title_parts)
 
         for li_m in li_re.finditer(art_html):
             li_attrs = li_m.group(1)
@@ -229,27 +385,27 @@ def extract_widget_entries(html: str) -> List[Tuple[str, str, str, str, str, str
             channel = strip_html_text(chan_m.group(1)) if chan_m else ""
 
             left_m = re.search(
-                r'cate-24h-foot-home-sche-content__match--left[\s\S]*?<figcaption\b[^>]*>([\s\S]*?)</figcaption>',
+                r"cate-24h-foot-home-sche-content__match--left[\s\S]*?<figcaption\b[^>]*>([\s\S]*?)</figcaption>",
                 li_html,
                 re.IGNORECASE,
             )
             home = strip_html_text(left_m.group(1)) if left_m else ""
 
             right_m = re.search(
-                r'cate-24h-foot-home-sche-content__match--right[\s\S]*?<figcaption\b[^>]*>([\s\S]*?)</figcaption>',
+                r"cate-24h-foot-home-sche-content__match--right[\s\S]*?<figcaption\b[^>]*>([\s\S]*?)</figcaption>",
                 li_html,
                 re.IGNORECASE,
             )
             away = strip_html_text(right_m.group(1)) if right_m else ""
 
-            score_a_m = re.search(r'match-fs_a\b[^>]*>([\s\S]*?)</span>', li_html, re.IGNORECASE)
-            score_b_m = re.search(r'match-fs_b\b[^>]*>([\s\S]*?)</span>', li_html, re.IGNORECASE)
+            score_a_m = re.search(r"match-fs_a\b[^>]*>([\s\S]*?)</span>", li_html, re.IGNORECASE)
+            score_b_m = re.search(r"match-fs_b\b[^>]*>([\s\S]*?)</span>", li_html, re.IGNORECASE)
             score_a = strip_html_text(score_a_m.group(1)) if score_a_m else ""
             score_b = strip_html_text(score_b_m.group(1)) if score_b_m else ""
             score_raw = f"{score_a}-{score_b}" if score_a.isdigit() and score_b.isdigit() else ""
 
             if dt_str and home and away:
-                entries.append((league, dt_str, home, score_raw, away, channel, status_hint))
+                entries.append((league, dt_str, home, score_raw, away, channel, status_hint, href_hint))
 
     return entries
 
@@ -289,7 +445,7 @@ def parse_matches(html: str, now_vn: Optional[datetime] = None) -> List[dict]:
     win_end_ms = int(tomorrow_end.timestamp() * 1000)
     now_ms = int(now_vn.timestamp() * 1000)
 
-    raw_entries: List[Tuple[str, str, str, str, str, str, str]] = []
+    raw_entries: List[Tuple[str, str, str, str, str, str, str, str]] = []
     # 1. Modern livescore widget (<article class="cate-24h-foot-box-sche-table">) first
     raw_entries.extend(extract_widget_entries(html))
 
@@ -306,13 +462,13 @@ def parse_matches(html: str, now_vn: Optional[datetime] = None) -> List[dict]:
         if len(row) != 5:
             continue
         dt_str, home, score_raw, away, channel = row
-        raw_entries.append((current_league, dt_str, home, score_raw, away, channel, ""))
+        raw_entries.append((current_league, dt_str, home, score_raw, away, channel, "", ""))
 
     matches: List[dict] = []
     seen_ids = set()
     seen_norm_keys = set()
 
-    for league, dt_str, home, score_raw, away, channel, status_hint in raw_entries:
+    for league, dt_str, home, score_raw, away, channel, status_hint, href_hint in raw_entries:
         if not home or not away or dt_str.lower().startswith("thời gian"):
             continue
 
@@ -320,7 +476,10 @@ def parse_matches(html: str, now_vn: Optional[datetime] = None) -> List[dict]:
         if kickoff_ms is None or not (win_start_ms <= kickoff_ms <= win_end_ms):
             continue
 
-        rank, code, label = classify_match(league, home, away)
+        classified = classify_match(league, home, away, href_hint=href_hint)
+        if classified is None:
+            continue
+        rank, code, label, is_hot = classified
 
         # Keep strictly TV360 / FPT / VTV broadcasts (or Vietnam national/youth teams)
         if not has_priority_channel(channel) and code != "VN_TEAM":
@@ -360,16 +519,16 @@ def parse_matches(html: str, now_vn: Optional[datetime] = None) -> List[dict]:
                 "status": status,
                 "scoreText": score_clean if has_score else "",
                 "priorityRank": rank,
-                "isHot": True,
+                "isHot": is_hot,
             }
         )
 
     matches.sort(
         key=lambda m: (
             0 if m["status"] == "LIVE" else (2 if m["status"] == "FINISHED" else 1),
-            0 if has_priority_channel(m["channel"]) else 1,
             m["priorityRank"],
-            m["kickoffMillis"],
+            0 if has_priority_channel(m["channel"]) else 1,
+            -m["kickoffMillis"] if m["status"] == "FINISHED" else m["kickoffMillis"],
         )
     )
     return matches
@@ -398,3 +557,4 @@ def main() -> None:
 
 if __name__ == "__main__":
     main()
+

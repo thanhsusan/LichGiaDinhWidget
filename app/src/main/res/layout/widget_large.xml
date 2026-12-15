@@ -189,7 +189,7 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:letterSpacing="0.05"
-            android:text="BÓNG ĐÁ HÔM NAY &amp; MAI (BONGDA24H)"
+            android:text="BÓNG ĐÁ HOT • ĐANG ĐÁ &amp; SẮP ĐÁ"
             android:textColor="#FFA73B"
             android:textSize="10sp"
             android:textStyle="bold" />
@@ -200,7 +200,8 @@
             android:layout_height="wrap_content"
             android:layout_marginTop="3dp"
             android:ellipsize="end"
-            android:maxLines="1"
+            android:lineSpacingMultiplier="0.95"
+            android:maxLines="2"
             android:textColor="#EEFFFFFF"
             android:textSize="12sp" />
 
@@ -210,7 +211,8 @@
             android:layout_height="wrap_content"
             android:layout_marginTop="2dp"
             android:ellipsize="end"
-            android:maxLines="1"
+            android:lineSpacingMultiplier="0.95"
+            android:maxLines="2"
             android:textColor="#EEFFFFFF"
             android:textSize="12sp"
             android:visibility="gone" />
@@ -221,7 +223,8 @@
             android:layout_height="wrap_content"
             android:layout_marginTop="2dp"
             android:ellipsize="end"
-            android:maxLines="1"
+            android:lineSpacingMultiplier="0.95"
+            android:maxLines="2"
             android:textColor="#EEFFFFFF"
             android:textSize="12sp"
             android:visibility="gone" />
@@ -232,7 +235,8 @@
             android:layout_height="wrap_content"
             android:layout_marginTop="2dp"
             android:ellipsize="end"
-            android:maxLines="1"
+            android:lineSpacingMultiplier="0.95"
+            android:maxLines="2"
             android:textColor="#EEFFFFFF"
             android:textSize="12sp"
             android:visibility="gone" />
@@ -243,7 +247,8 @@
             android:layout_height="wrap_content"
             android:layout_marginTop="2dp"
             android:ellipsize="end"
-            android:maxLines="1"
+            android:lineSpacingMultiplier="0.95"
+            android:maxLines="2"
             android:textColor="#EEFFFFFF"
             android:textSize="12sp"
             android:visibility="gone" />

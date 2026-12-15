@@ -63,6 +63,14 @@ data class KiengCuEvent(
     val lunarMonth: Int = 0
 )
 
+enum class MatchTimeBucket {
+    LIVE,
+    TODAY,
+    TONIGHT_LATE,
+    TOMORROW,
+    FINISHED
+}
+
 data class FootballMatch(
     val id: String,
     val leagueCode: String, // "VN_TEAM", "VLEAGUE", "EPL", "HOT"
@@ -137,7 +145,7 @@ data class RemoteConfig(
     val configVersion: Int = 1,
     val updatedAt: String = "",
     val bongda24hUrl: String = "https://bongda24h.vn/bong-da/lich-thi-dau.html",
-    val jsonFeedUrl: String = "",
+    val jsonFeedUrl: String = DEFAULT_JSON_FEED_URL,
     val teamShortNames: Map<String, String> = emptyMap(),
     val channelShortNames: Map<String, String> = emptyMap(),
     val vnTeamKeywords: List<String> = emptyList(),
@@ -147,7 +155,12 @@ data class RemoteConfig(
     val remoteIcsUrl: String = "",
     val remoteIcsVersion: Int = 0,
     val announcement: String = ""
-)
+) {
+    companion object {
+        const val DEFAULT_JSON_FEED_URL =
+            "https://raw.githubusercontent.com/thanhsusan/LichGiaDinhWidget/main/remote/football.json"
+    }
+}
 
 data class RemoteVersionInfo(
     val versionCode: Int,

@@ -15,8 +15,9 @@ import java.util.TimeZone
 
 /**
  * Fetches and prioritizes upcoming matches for Today and Tomorrow (2-day window)
- * from Remote Config's JSON feed (if configured) or https://bongda24h.vn/
- * Prioritizes HOT matches and Vietnamese broadcast channels (TV360, FPT, VTV).
+ * from Remote Config's JSON feed (24h.com.vn via GitHub Actions) or bongda24h.vn fallback.
+ * Prioritizes Tuyển VN -> V-League/VN Clubs -> Ngoại hạng Anh -> UEFA Champions League (C1)
+ * on Vietnamese broadcast channels (TV360, FPT, VTV).
  */
 object FootballRepository {
 
@@ -24,6 +25,8 @@ object FootballRepository {
     private val VN_TZ: TimeZone = TimeZone.getTimeZone("Asia/Ho_Chi_Minh")
     private const val CONNECT_TIMEOUT_MS = 10_000
     private const val READ_TIMEOUT_MS = 10_000
+    private const val MATCH_DURATION_WINDOW_MS = 125 * 60_000L
+    private const val TONIGHT_LATE_CUTOFF_MIN = 330 // 05:30 AM next day VN time
 
     private val LEAGUE_BLOCK_REGEX = Regex(
         """<div[^>]*class=["']?match-football[^"']*["']?[^>]*id=["']?ltd(\d+)["']?[^>]*>""",
@@ -70,6 +73,55 @@ object FootballRepository {
         setOf(RegexOption.IGNORE_CASE, RegexOption.DOT_MATCHES_ALL)
     )
 
+    private val VN_CLUB_KEYWORDS = listOf(
+        "công an hà nội",
+        "cahn",
+        "thép xanh nam định",
+        "nam định",
+        "hà nội",
+        "thể công",
+        "viettel",
+        "công an tp",
+        "ca tp.hcm",
+        "hải phòng",
+        "bình dương",
+        "thanh hóa",
+        "sông lam nghệ an",
+        "slna",
+        "hoàng anh gia lai",
+        "hagl",
+        "shb đà nẵng",
+        "hồng lĩnh hà tĩnh",
+        "quảng nam",
+        "bình định",
+        "ninh bình",
+        "pvf-cand"
+    )
+
+    private val EXCLUDED_COMPETITION_KEYWORDS = listOf(
+        "hạng nhất",
+        "v.league 2",
+        "v-league 2",
+        "hạng nhì",
+        "2. bundesliga",
+        "bundesliga 2",
+        "hạng 2 đức",
+        "championship",
+        "league one",
+        "league two",
+        "serie b",
+        "la liga 2",
+        "segunda",
+        "ligue 2",
+        "conference league",
+        "cúp c3",
+        "europa league",
+        "nữ",
+        "women"
+    )
+
+    private val YOUTH_TEAM_REGEX = Regex("""\bu(17|18|19|20|21|22|23)\b""", RegexOption.IGNORE_CASE)
+
     private val TEAM_SHORT_MAP = mapOf(
         "Nottingham Forest" to "Nottm",
         "Manchester United" to "MU",
@@ -92,22 +144,39 @@ object FootballRepository {
         "Aston Villa" to "Villa",
         "Leicester City" to "Leicester",
         "Ipswich Town" to "Ipswich",
+        "Hull City" to "Hull",
         "Paris Saint-Germain" to "PSG",
         "Borussia Dortmund" to "Dortmund",
+        "Borussia M'gladbach" to "M'gladbach",
         "Bayern Munich" to "Bayern",
+        "Bayer 04 Leverkusen" to "Leverkusen",
         "Bayer Leverkusen" to "Leverkusen",
+        "Atlético de Madrid" to "Atletico",
         "Atletico Madrid" to "Atletico",
         "Real Madrid" to "Real",
         "Barcelona" to "Barca",
         "FC Barcelona" to "Barca",
+        "Inter Milan" to "Inter",
+        "AC Milan" to "Milan",
         "Kashiwa Reysol" to "Kashiwa",
         "Persib Bandung" to "Persib",
         "Pohang Steelers" to "Pohang",
         "Shanghai Port" to "Shanghai",
         "Vissel Kobe" to "Vissel",
+        "Công An Hà Nội" to "CAHN",
+        "Công An TP Hồ Chí Minh" to "CA HCM",
         "CA TP.HCM" to "CA HCM",
         "Thép Xanh Nam Định" to "Nam Định",
-        "Việt Nam" to "VN"
+        "Thể Công - Viettel" to "Viettel",
+        "Sông Lam Nghệ An" to "SLNA",
+        "Hoàng Anh Gia Lai" to "HAGL",
+        "Becamex Bình Dương" to "Bình Dương",
+        "Đông Á Thanh Hóa" to "Thanh Hóa",
+        "Hồng Lĩnh Hà Tĩnh" to "Hà Tĩnh",
+        "SHB Đà Nẵng" to "Đà Nẵng",
+        "Việt Nam" to "VN",
+        "U23 Việt Nam" to "U23 VN",
+        "U22 Việt Nam" to "U22 VN"
     )
 
     fun isNetworkAvailable(context: Context): Boolean {
@@ -136,18 +205,63 @@ object FootballRepository {
         return lower.contains("tv360") || lower.contains("fpt") || lower.contains("vtv")
     }
 
-    private fun matchSortComparator(): Comparator<FootballMatch> =
-        compareBy<FootballMatch> {
-            when (it.status) {
-                "LIVE" -> 0
-                "FINISHED" -> 2
-                else -> 1
-            }
+    fun effectiveStatus(match: FootballMatch, nowMillis: Long = System.currentTimeMillis()): String {
+        return when {
+            match.status == "FINISHED" || nowMillis >= match.kickoffMillis + MATCH_DURATION_WINDOW_MS -> "FINISHED"
+            match.status == "LIVE" || nowMillis in match.kickoffMillis until (match.kickoffMillis + MATCH_DURATION_WINDOW_MS) -> "LIVE"
+            else -> "SCHEDULED"
         }
-            .thenBy { if (hasPriorityBroadcastChannel(it.channel)) 0 else 1 }
+    }
+
+    fun classifyTimeBucket(match: FootballMatch, nowMillis: Long = System.currentTimeMillis()): MatchTimeBucket {
+        val status = effectiveStatus(match, nowMillis)
+        if (status == "LIVE") return MatchTimeBucket.LIVE
+        if (status == "FINISHED") return MatchTimeBucket.FINISHED
+
+        val tomorrowStart = Calendar.getInstance(VN_TZ).apply {
+            timeInMillis = nowMillis
+            set(Calendar.HOUR_OF_DAY, 0)
+            set(Calendar.MINUTE, 0)
+            set(Calendar.SECOND, 0)
+            set(Calendar.MILLISECOND, 0)
+            add(Calendar.DAY_OF_YEAR, 1)
+        }.timeInMillis
+        val tonightLateEnd = tomorrowStart + TONIGHT_LATE_CUTOFF_MIN * 60_000L
+
+        return when {
+            match.kickoffMillis < tomorrowStart -> MatchTimeBucket.TODAY
+            match.kickoffMillis <= tonightLateEnd -> MatchTimeBucket.TONIGHT_LATE
+            else -> MatchTimeBucket.TOMORROW
+        }
+    }
+
+    private fun bucketOrder(bucket: MatchTimeBucket): Int = when (bucket) {
+        MatchTimeBucket.LIVE -> 0
+        MatchTimeBucket.TODAY -> 1
+        MatchTimeBucket.TONIGHT_LATE -> 2
+        MatchTimeBucket.TOMORROW -> 3
+        MatchTimeBucket.FINISHED -> 4
+    }
+
+    private fun isFavoriteMatch(match: FootballMatch, favTokens: List<String>): Boolean {
+        if (favTokens.isEmpty()) return false
+        val text = "${match.homeTeam} ${match.awayTeam}".lowercase(Locale.ROOT)
+        return favTokens.any { token -> text.contains(token) }
+    }
+
+    private fun matchSortComparator(
+        nowMillis: Long = System.currentTimeMillis(),
+        favTokens: List<String> = emptyList()
+    ): Comparator<FootballMatch> =
+        compareBy<FootballMatch> { if (effectiveStatus(it, nowMillis) == "FINISHED") 1 else 0 }
+            .thenBy { if (isFavoriteMatch(it, favTokens)) 0 else 1 }
+            .thenBy { bucketOrder(classifyTimeBucket(it, nowMillis)) }
             .thenBy { it.priorityRank }
+            .thenBy { if (hasPriorityBroadcastChannel(it.channel)) 0 else 1 }
             .thenByDescending { it.isHot }
-            .thenBy { it.kickoffMillis }
+            .thenBy {
+                if (effectiveStatus(it, nowMillis) == "FINISHED") -it.kickoffMillis else it.kickoffMillis
+            }
 
     suspend fun syncMatches(context: Context, prefs: AppPrefs): List<FootballMatch> =
         withContext(Dispatchers.IO) {
@@ -157,15 +271,21 @@ object FootballRepository {
 
             var parsed: List<FootballMatch> = emptyList()
             var fetchedAnySource = false
+            var jsonFeedSucceeded = false
+
             if (remoteCfg.jsonFeedUrl.isNotBlank()) {
                 val jsonRaw = RemoteConfigRepository.httpGetText(remoteCfg.jsonFeedUrl)
-                if (!jsonRaw.isNullOrBlank()) {
-                    fetchedAnySource = true
-                    parsed = parseRemoteFootballJson(jsonRaw, now)
+                if (jsonRaw != null) {
+                    val strict = parseRemoteFootballJsonStrict(jsonRaw, now)
+                    if (strict != null) {
+                        jsonFeedSucceeded = true
+                        fetchedAnySource = true
+                        parsed = strict
+                    }
                 }
             }
 
-            if (parsed.isEmpty()) {
+            if (!jsonFeedSucceeded) {
                 val targetUrl = remoteCfg.bongda24hUrl.ifBlank { DEFAULT_BONGDA24H_URL }
                 val html = httpGet(targetUrl)
                 if (!html.isNullOrBlank()) {
@@ -182,7 +302,7 @@ object FootballRepository {
             }
             manualMatches.forEach { merged[it.id] = it }
 
-            val sorted = merged.values.sortedWith(matchSortComparator())
+            val sorted = merged.values.sortedWith(matchSortComparator(now))
 
             if (parsed.isNotEmpty() || fetchedAnySource) {
                 prefs.saveFootballMatches(sorted, updateSyncTime = true)
@@ -192,36 +312,46 @@ object FootballRepository {
         }
 
     fun getDisplayMatches(prefs: AppPrefs, nowMillis: Long = System.currentTimeMillis()): List<FootballMatch> {
-        val enabled = prefs.enabledFootballGroups
-        val onlyHot = prefs.onlyHotMatches
-        val favTokens = prefs.favoriteTeams
+        return filterAndSortDisplayMatches(
+            matches = prefs.getFootballMatches(),
+            enabledGroups = prefs.enabledFootballGroups,
+            onlyHot = prefs.onlyHotMatches,
+            favoriteTeams = prefs.favoriteTeams,
+            nowMillis = nowMillis
+        )
+    }
+
+    internal fun filterAndSortDisplayMatches(
+        matches: List<FootballMatch>,
+        enabledGroups: Set<String> = AppPrefs.DEFAULT_FOOTBALL_GROUPS,
+        onlyHot: Boolean = true,
+        favoriteTeams: String = "",
+        nowMillis: Long = System.currentTimeMillis()
+    ): List<FootballMatch> {
+        val favTokens = favoriteTeams
             .split(",", ";")
             .map { it.trim().lowercase(Locale.ROOT) }
             .filter { it.isNotEmpty() }
 
         val (windowStart, windowEnd) = twoDayWindowMillis(nowMillis)
-        val all = prefs.getFootballMatches()
-            .filter { it.leagueCode in enabled || it.isManual }
+        val filtered = matches
+            .map { m ->
+                val eff = effectiveStatus(m, nowMillis)
+                if (eff == m.status) m else m.copy(status = eff)
+            }
+            .filter { it.leagueCode in enabledGroups || it.isManual }
             .filter { !onlyHot || it.isHot || it.leagueCode == "VN_TEAM" || it.isManual }
             .filter { it.kickoffMillis in windowStart..windowEnd }
 
-        val favFiltered = if (favTokens.isNotEmpty()) {
-            val matched = all.filter { m ->
-                val text = "${m.homeTeam} ${m.awayTeam}".lowercase(Locale.ROOT)
-                favTokens.any { token -> text.contains(token) }
-            }
-            matched.ifEmpty { all }
-        } else {
-            all
-        }
+        return filtered.sortedWith(matchSortComparator(nowMillis, favTokens))
+    }
 
-        val upcomingOrLive = favFiltered.filter {
-            it.status == "LIVE" || (it.status != "FINISHED" && it.kickoffMillis >= nowMillis - 2 * 3_600_000L)
-        }
-        val rest = favFiltered.filter { it !in upcomingOrLive }
+    fun getWidgetMatches(prefs: AppPrefs, nowMillis: Long = System.currentTimeMillis()): List<FootballMatch> {
+        return getDisplayMatches(prefs, nowMillis).filter { it.status != "FINISHED" }
+    }
 
-        val comp = matchSortComparator()
-        return upcomingOrLive.sortedWith(comp) + rest.sortedWith(comp)
+    fun getFinishedMatches(prefs: AppPrefs, nowMillis: Long = System.currentTimeMillis()): List<FootballMatch> {
+        return getDisplayMatches(prefs, nowMillis).filter { it.status == "FINISHED" }
     }
 
     internal fun twoDayWindowMillis(nowMillis: Long = System.currentTimeMillis()): Pair<Long, Long> {
@@ -244,13 +374,19 @@ object FootballRepository {
     internal fun parseRemoteFootballJson(
         jsonText: String,
         nowMillis: Long = System.currentTimeMillis()
-    ): List<FootballMatch> {
+    ): List<FootballMatch> = parseRemoteFootballJsonStrict(jsonText, nowMillis).orEmpty()
+
+    private fun parseRemoteFootballJsonStrict(
+        jsonText: String,
+        nowMillis: Long = System.currentTimeMillis()
+    ): List<FootballMatch>? {
         return try {
             val trimmed = jsonText.trim()
+            if (trimmed.isEmpty()) return null
             val arr = if (trimmed.startsWith("[")) {
                 JSONArray(trimmed)
             } else {
-                JSONObject(trimmed).optJSONArray("matches") ?: return emptyList()
+                JSONObject(trimmed).optJSONArray("matches") ?: return null
             }
             val (windowStart, windowEnd) = twoDayWindowMillis(nowMillis)
             val list = mutableListOf<FootballMatch>()
@@ -260,26 +396,25 @@ object FootballRepository {
                 val away = o.optString("awayTeam").trim()
                 val kickoff = o.optLong("kickoffMillis", 0L)
                 if (home.isBlank() || away.isBlank() || kickoff !in windowStart..windowEnd) continue
-                list.add(
-                    FootballMatch(
-                        id = o.optString("id").ifBlank { "JSON_${kickoff}_${home.hashCode()}" },
-                        leagueCode = o.optString("leagueCode", "HOT"),
-                        leagueLabel = o.optString("leagueLabel", "HOT"),
-                        homeTeam = home,
-                        awayTeam = away,
-                        kickoffMillis = kickoff,
-                        channel = o.optString("channel", ""),
-                        status = o.optString("status", "SCHEDULED"),
-                        scoreText = o.optString("scoreText", ""),
-                        isManual = false,
-                        priorityRank = o.optInt("priorityRank", 4),
-                        isHot = o.optBoolean("isHot", true)
-                    )
+                val rawMatch = FootballMatch(
+                    id = o.optString("id").ifBlank { "JSON_${kickoff}_${home.hashCode()}" },
+                    leagueCode = o.optString("leagueCode", "HOT"),
+                    leagueLabel = o.optString("leagueLabel", "HOT"),
+                    homeTeam = home,
+                    awayTeam = away,
+                    kickoffMillis = kickoff,
+                    channel = o.optString("channel", ""),
+                    status = o.optString("status", "SCHEDULED"),
+                    scoreText = o.optString("scoreText", ""),
+                    isManual = false,
+                    priorityRank = o.optInt("priorityRank", 4),
+                    isHot = o.optBoolean("isHot", true)
                 )
+                list.add(rawMatch.copy(status = effectiveStatus(rawMatch, nowMillis)))
             }
-            list.sortedWith(matchSortComparator())
+            list.sortedWith(matchSortComparator(nowMillis))
         } catch (_: Exception) {
-            emptyList()
+            null
         }
     }
 
@@ -301,8 +436,7 @@ object FootballRepository {
             val blockLeagueId = blockMatch.groupValues[1].toIntOrNull() ?: 0
             val rawLeagueTitle = LEAGUE_TITLE_REGEX.find(blockHtml)?.groupValues?.get(1)
                 ?.let { cleanHtmlText(it) }
-                ?.replace(Regex("""^Lịch thi đấu\s+""", RegexOption.IGNORE_CASE), "")
-                ?.trim()
+                ?.let { cleanLeagueTitle(it) }
                 .orEmpty()
 
             val rows = MATCH_ROW_REGEX.findAll(blockHtml).toList()
@@ -332,7 +466,6 @@ object FootballRepository {
                     leagueTitle = rawLeagueTitle,
                     homeTeam = homeTeam,
                     awayTeam = awayTeam,
-                    isHot = isHot,
                     remoteConfig = remoteConfig
                 ) ?: continue
 
@@ -343,11 +476,16 @@ object FootballRepository {
                         ?.let { cleanHtmlText(it) }
                         .orEmpty()
 
+                // Keep strictly TV360 / FPT / VTV broadcasts (or Vietnam national/youth teams)
+                if (!hasPriorityBroadcastChannel(rawChannel) && classification.code != "VN_TEAM") {
+                    continue
+                }
+
                 val scoreRaw = SCORE_REGEX.find(rowHtml)?.groupValues?.get(1)
                     ?.let { cleanHtmlText(it) }
                     .orEmpty()
                 val hasDigitsScore = Regex("""\d+\s*-\s*\d+""").containsMatchIn(scoreRaw)
-                val status = when {
+                val initialStatus = when {
                     rowClasses.contains("live") -> "LIVE"
                     hasDigitsScore && kickoff < nowMillis - 110 * 60_000L -> "FINISHED"
                     hasDigitsScore -> "LIVE"
@@ -356,7 +494,7 @@ object FootballRepository {
                 }
 
                 val id = "BD24H_${leagueId}_${kickoff}_${homeTeam.hashCode()}"
-                out[id] = FootballMatch(
+                val match = FootballMatch(
                     id = id,
                     leagueCode = classification.code,
                     leagueLabel = classification.label,
@@ -364,16 +502,31 @@ object FootballRepository {
                     awayTeam = awayTeam.trim(),
                     kickoffMillis = kickoff,
                     channel = rawChannel,
-                    status = status,
+                    status = initialStatus,
                     scoreText = if (hasDigitsScore) scoreRaw.replace(" ", "") else "",
                     isManual = false,
                     priorityRank = classification.priorityRank,
-                    isHot = isHot
+                    isHot = isHot || classification.priorityRank <= 4
                 )
+                out[id] = match.copy(status = effectiveStatus(match, nowMillis))
             }
         }
 
-        return out.values.sortedWith(matchSortComparator())
+        return out.values.sortedWith(matchSortComparator(nowMillis))
+    }
+
+    private fun cleanLeagueTitle(raw: String): String {
+        var cleaned = raw.trim()
+        val prefixRegex = Regex(
+            """^(?:Lịch thi đấu|Lịch phát sóng|Trực tiếp|Kết quả|Bóng đá)(?:\s+|$)""",
+            RegexOption.IGNORE_CASE
+        )
+        while (true) {
+            val next = prefixRegex.replaceFirst(cleaned, "").trim(' ', ':', '-', '•', '|')
+            if (next == cleaned) break
+            cleaned = next
+        }
+        return cleaned
     }
 
     private data class MatchClassification(
@@ -387,61 +540,87 @@ object FootballRepository {
         leagueTitle: String,
         homeTeam: String,
         awayTeam: String,
-        isHot: Boolean,
         remoteConfig: RemoteConfig
     ): MatchClassification? {
         val titleLower = leagueTitle.lowercase(Locale.ROOT)
         val teamsLower = "$homeTeam $awayTeam".lowercase(Locale.ROOT)
         val combinedLower = "$teamsLower $titleLower"
 
+        val isVLeagueOrCup = leagueId in remoteConfig.vleagueLeagueIds ||
+            titleLower.contains("v-league") ||
+            titleLower.contains("v.league") ||
+            titleLower.contains("vđqg việt nam") ||
+            titleLower.contains("cúp quốc gia") ||
+            titleLower.contains("siêu cúp quốc gia")
+
+        val isHangNhat = titleLower.contains("hạng nhất") ||
+            titleLower.contains("v.league 2") ||
+            titleLower.contains("v-league 2") ||
+            titleLower.contains("hạng nhì")
+
         val vnKeywords = (listOf(
-            "việt nam", "vietnam", "đt việt nam", "tuyển việt nam", "asean", "sea games", "aff"
+            "việt nam", "vietnam", "đt việt nam", "tuyển việt nam"
         ) + remoteConfig.vnTeamKeywords.map { it.lowercase(Locale.ROOT) }).distinct()
 
-        val isVLeague = leagueId in remoteConfig.vleagueLeagueIds ||
-            titleLower.contains("v-league") || titleLower.contains("v.league") ||
-            titleLower.contains("cúp quốc gia việt nam")
-
-        // Priority 1: Đội tuyển Việt Nam (luôn giữ dù có tag hot hay không)
-        if (!isVLeague && leagueId != 63 && vnKeywords.any { combinedLower.contains(it) }) {
-            return MatchClassification(1, "VN_TEAM", "ĐT VN")
+        // 1. Vietnam national / youth / women's teams
+        if (!isVLeagueOrCup && !isHangNhat && leagueId != 63 &&
+            (teamsLower.contains("việt nam") || teamsLower.contains("vietnam") ||
+                vnKeywords.any { titleLower.contains(it) })
+        ) {
+            val uMatch = YOUTH_TEAM_REGEX.find(combinedLower)
+            val label = when {
+                uMatch != null -> "U${uMatch.groupValues[1]} VN"
+                combinedLower.contains("nữ") || combinedLower.contains("women") -> "Nữ VN"
+                else -> "ĐT VN"
+            }
+            return MatchClassification(1, "VN_TEAM", label)
         }
 
-        // Priority 2: V-League (giữ toàn bộ hoặc lọc ở getDisplayMatches theo onlyHot)
-        if (isVLeague) {
+        val hasVnClub = VN_CLUB_KEYWORDS.any { teamsLower.contains(it) }
+
+        // 2. V-League 1 / Cúp QG VN / VN clubs in regional & Asian cups
+        if (!isHangNhat && (leagueId in remoteConfig.vleagueLeagueIds ||
+                titleLower.contains("v-league") || titleLower.contains("v.league") ||
+                titleLower.contains("vđqg việt nam"))
+        ) {
             return MatchClassification(2, "VLEAGUE", "V-League")
         }
 
-        // Priority 3: Ngoại hạng Anh
-        if (leagueId in remoteConfig.eplLeagueIds || titleLower.contains("ngoại hạng anh")) {
+        if (titleLower.contains("cúp quốc gia") && (hasVnClub || titleLower.contains("việt nam"))) {
+            return MatchClassification(2, "VLEAGUE", "Cúp QG")
+        }
+
+        if ((titleLower.contains("đông nam á") || titleLower.contains("asean") || titleLower.contains("shopee")) && hasVnClub) {
+            return MatchClassification(2, "VLEAGUE", "C1 ĐNA")
+        }
+
+        if ((titleLower.contains("afc") || titleLower.contains("châu á")) && hasVnClub) {
+            return MatchClassification(2, "VLEAGUE", "ACL")
+        }
+
+        // Explicitly reject minor/excluded leagues
+        if (EXCLUDED_COMPETITION_KEYWORDS.any { titleLower.contains(it) }) return null
+        if (titleLower.contains("cúp c2") && !titleLower.contains("châu á") && !titleLower.contains("afc")) return null
+        if (YOUTH_TEAM_REGEX.containsMatchIn(combinedLower)) return null
+
+        // 3. Ngoại hạng Anh (English Premier League)
+        val isEpl = (leagueId in remoteConfig.eplLeagueIds ||
+            titleLower.contains("ngoại hạng anh") ||
+            titleLower.contains("premier league")) &&
+            listOf("scotland", "nga", "thái", "campuchia", "malaysia", "indonesia", "singapore", "hồng kông", "premier league 2", "hạng 2")
+                .none { titleLower.contains(it) }
+        if (isEpl) {
             return MatchClassification(3, "EPL", "NHA")
         }
 
-        // Priority 4: Các trận HOT của mọi giải đấu (hoặc Cúp C1 châu Âu)
-        val isUefaCl = titleLower.contains("uefa champions league") ||
-            titleLower.contains("cúp c1") ||
-            (titleLower.contains("champions league") && !titleLower.contains("afc"))
-
-        val hotMatch = isHot || isUefaCl ||
-            remoteConfig.hotLeagueKeywords.any { kw ->
-                val kl = kw.lowercase(Locale.ROOT)
-                kl != "champions league" && titleLower.contains(kl)
-            }
-
-        if (hotMatch) {
-            val shortLabel = when {
-                isUefaCl -> "C1"
-                titleLower.contains("afc champions league") -> "ACL"
-                titleLower.contains("europa league") -> "C2"
-                titleLower.contains("la liga") -> "LaLiga"
-                titleLower.contains("serie a") -> "Serie A"
-                titleLower.contains("bundesliga") -> "Bundesliga"
-                titleLower.contains("ligue 1") -> "Ligue 1"
-                titleLower.contains("dfb") -> "Cúp Đức"
-                leagueTitle.isNotBlank() -> leagueTitle.take(12)
-                else -> "HOT"
-            }
-            return MatchClassification(4, "HOT", shortLabel)
+        // 4. UEFA Champions League (C1)
+        val isUefaCl = (titleLower.contains("uefa champions league") ||
+            titleLower.contains("champions league") ||
+            titleLower.contains("cúp c1")) &&
+            listOf("afc", "châu á", "đông nam á", "asean", "youth", "concacaf", "caf", "ofc")
+                .none { titleLower.contains(it) }
+        if (isUefaCl) {
+            return MatchClassification(4, "HOT", "C1")
         }
 
         return null
@@ -521,35 +700,57 @@ object FootballRepository {
             .trim()
     }
 
+    fun shortenLeagueTag(match: FootballMatch): String {
+        val label = match.leagueLabel.trim()
+        return when (match.leagueCode) {
+            "VN_TEAM" -> when {
+                label.startsWith("U", ignoreCase = true) -> label.substringBefore(" ").trim()
+                label.contains("Nữ", ignoreCase = true) -> "NữVN"
+                else -> "VN"
+            }
+            "VLEAGUE" -> when {
+                label.contains("ĐNA", ignoreCase = true) -> "C1ĐNA"
+                label.contains("Cúp", ignoreCase = true) -> "CúpQG"
+                label.contains("ACL", ignoreCase = true) -> "ACL"
+                else -> "VL"
+            }
+            "EPL" -> "NHA"
+            else -> if (label.equals("C1", ignoreCase = true)) "C1" else label.ifBlank { "HOT" }.take(6)
+        }
+    }
+
     fun formatCompactMatchLine(
         match: FootballMatch,
-        todaySolar: SolarDate = LunarCalendar.todaySolarVN(),
+        nowMillis: Long = System.currentTimeMillis(),
         showChannel: Boolean = true,
         remoteConfig: RemoteConfig = RemoteConfig()
     ): String {
-        val cal = Calendar.getInstance(VN_TZ).apply { timeInMillis = match.kickoffMillis }
-        val matchDay = cal.get(Calendar.DAY_OF_MONTH)
-        val matchMonth = cal.get(Calendar.MONTH) + 1
+        val effStatus = effectiveStatus(match, nowMillis)
+        val effMatch = if (effStatus == match.status) match else match.copy(status = effStatus)
+        val bucket = classifyTimeBucket(effMatch, nowMillis)
+        val tag = shortenLeagueTag(effMatch)
+
+        val cal = Calendar.getInstance(VN_TZ).apply { timeInMillis = effMatch.kickoffMillis }
         val hh = cal.get(Calendar.HOUR_OF_DAY)
         val mm = cal.get(Calendar.MINUTE)
-        val isToday = matchDay == todaySolar.day && matchMonth == todaySolar.month
 
-        val timePrefix = when {
-            match.status == "LIVE" && match.scoreText.isNotBlank() -> "🔴 ${match.scoreText}"
-            match.status == "FINISHED" && match.scoreText.isNotBlank() -> "FT ${match.scoreText}"
-            isToday -> String.format(Locale.US, "%02d:%02d", hh, mm)
-            else -> String.format(Locale.US, "%02d:%02d Mai", hh, mm)
+        val timePrefix = when (bucket) {
+            MatchTimeBucket.LIVE -> if (effMatch.scoreText.isNotBlank()) "🔴 ${effMatch.scoreText}" else "🔴 LIVE"
+            MatchTimeBucket.FINISHED -> if (effMatch.scoreText.isNotBlank()) "FT ${effMatch.scoreText}" else "FT"
+            MatchTimeBucket.TODAY -> String.format(Locale.US, "%02d:%02d", hh, mm)
+            MatchTimeBucket.TONIGHT_LATE -> String.format(Locale.US, "%02d:%02d Đêm nay", hh, mm)
+            MatchTimeBucket.TOMORROW -> String.format(Locale.US, "%02d:%02d Mai", hh, mm)
         }
 
-        val home = shortenTeamForWidget(match.homeTeam, remoteConfig)
-        val away = shortenTeamForWidget(match.awayTeam, remoteConfig)
-        val chShort = shortenChannelForWidget(match.channel, remoteConfig)
+        val home = shortenTeamForWidget(effMatch.homeTeam, remoteConfig)
+        val away = shortenTeamForWidget(effMatch.awayTeam, remoteConfig)
+        val chShort = shortenChannelForWidget(effMatch.channel, remoteConfig)
         val chPart = if (showChannel && chShort.isNotBlank()) " ($chShort)" else ""
 
-        return if (match.status == "LIVE") {
-            "$timePrefix $home-$away$chPart"
+        return if (effStatus == "LIVE") {
+            "$timePrefix [$tag] $home-$away$chPart"
         } else {
-            "⚽ $timePrefix $home-$away$chPart"
+            "⚽ $timePrefix [$tag] $home-$away$chPart"
         }
     }
 
