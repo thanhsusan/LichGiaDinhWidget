@@ -1,18 +1,18 @@
 {
-  "updatedAt": "2026-12-15 17:50:21 +0700",
+  "updatedAt": "2026-12-16 12:53:00 +0700",
   "source": "https://www.24h.com.vn/bong-da/lich-thi-dau-bong-da-hom-nay-moi-nhat-c48a364371.html",
   "matches": [
     {
-      "id": "24H_e00467412e",
-      "leagueCode": "EPL",
-      "leagueLabel": "NHA",
-      "homeTeam": "Hull City",
-      "awayTeam": "Tottenham Hotspur",
-      "kickoffMillis": 1797278400000,
+      "id": "24H_024a1a25f2",
+      "leagueCode": "VN_TEAM",
+      "leagueLabel": "ĐT VN",
+      "homeTeam": "Công An TP Hồ Chí Minh (Việt Nam)",
+      "awayTeam": "Kuching City FC",
+      "kickoffMillis": 1797418800000,
       "channel": "FPT Play",
-      "status": "FINISHED",
-      "scoreText": "2-0",
-      "priorityRank": 3,
+      "status": "SCHEDULED",
+      "scoreText": "",
+      "priorityRank": 1,
       "isHot": true
     }
   ]
