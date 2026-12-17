@@ -1,18 +1,57 @@
 {
-  "updatedAt": "2026-12-16 12:53:00 +0700",
+  "updatedAt": "2026-12-17 12:40:57 +0700",
   "source": "https://www.24h.com.vn/bong-da/lich-thi-dau-bong-da-hom-nay-moi-nhat-c48a364371.html",
   "matches": [
     {
-      "id": "24H_024a1a25f2",
-      "leagueCode": "VN_TEAM",
-      "leagueLabel": "ĐT VN",
-      "homeTeam": "Công An TP Hồ Chí Minh (Việt Nam)",
-      "awayTeam": "Kuching City FC",
-      "kickoffMillis": 1797418800000,
-      "channel": "FPT Play",
+      "id": "24H_a200cd2c8d",
+      "leagueCode": "VLEAGUE",
+      "leagueLabel": "V-League",
+      "homeTeam": "Đông Á Thanh Hóa",
+      "awayTeam": "Hà Nội",
+      "kickoffMillis": 1797501600000,
+      "channel": "FPT Play, VTV6, TV360",
       "status": "SCHEDULED",
       "scoreText": "",
-      "priorityRank": 1,
+      "priorityRank": 2,
+      "isHot": true
+    },
+    {
+      "id": "24H_1a9ff5e0fe",
+      "leagueCode": "VLEAGUE",
+      "leagueLabel": "V-League",
+      "homeTeam": "Hồng Lĩnh Hà Tĩnh",
+      "awayTeam": "Ninh Bình",
+      "kickoffMillis": 1797505200000,
+      "channel": "FPT Play, TV360",
+      "status": "SCHEDULED",
+      "scoreText": "",
+      "priorityRank": 2,
+      "isHot": true
+    },
+    {
+      "id": "24H_d3f4efc081",
+      "leagueCode": "VLEAGUE",
+      "leagueLabel": "V-League",
+      "homeTeam": "Công An Hà Nội",
+      "awayTeam": "Hải Phòng",
+      "kickoffMillis": 1797509700000,
+      "channel": "FPT Play, TV360",
+      "status": "SCHEDULED",
+      "scoreText": "",
+      "priorityRank": 2,
+      "isHot": true
+    },
+    {
+      "id": "24H_cc962a1907",
+      "leagueCode": "VLEAGUE",
+      "leagueLabel": "V-League",
+      "homeTeam": "Thể Công - Viettel",
+      "awayTeam": "Hoàng Anh Gia Lai",
+      "kickoffMillis": 1797596100000,
+      "channel": "FPT Play, VTV6, TV360",
+      "status": "SCHEDULED",
+      "scoreText": "",
+      "priorityRank": 2,
       "isHot": true
     }
   ]
