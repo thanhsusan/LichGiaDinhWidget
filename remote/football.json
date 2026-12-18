@@ -1,20 +1,7 @@
 {
-  "updatedAt": "2026-12-18 12:08:22 +0700",
+  "updatedAt": "2026-12-18 19:31:59 +0700",
   "source": "https://www.24h.com.vn/bong-da/lich-thi-dau-bong-da-hom-nay-moi-nhat-c48a364371.html",
   "matches": [
-    {
-      "id": "24H_cc962a1907",
-      "leagueCode": "VLEAGUE",
-      "leagueLabel": "V-League",
-      "homeTeam": "Thể Công - Viettel",
-      "awayTeam": "Hoàng Anh Gia Lai",
-      "kickoffMillis": 1797596100000,
-      "channel": "FPT Play, VTV6, TV360",
-      "status": "SCHEDULED",
-      "scoreText": "",
-      "priorityRank": 2,
-      "isHot": true
-    },
     {
       "id": "24H_a60c361b06",
       "leagueCode": "EPL",
@@ -65,6 +52,19 @@
       "status": "SCHEDULED",
       "scoreText": "",
       "priorityRank": 3,
+      "isHot": true
+    },
+    {
+      "id": "24H_cc962a1907",
+      "leagueCode": "VLEAGUE",
+      "leagueLabel": "V-League",
+      "homeTeam": "Thể Công - Viettel",
+      "awayTeam": "Hoàng Anh Gia Lai",
+      "kickoffMillis": 1797596100000,
+      "channel": "FPT Play, VTV6, TV360",
+      "status": "FINISHED",
+      "scoreText": "0-0",
+      "priorityRank": 2,
       "isHot": true
     }
   ]
