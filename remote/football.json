@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-19 01:49:19 +0700",
+  "updatedAt": "2026-12-19 06:37:33 +0700",
   "source": "https://www.24h.com.vn/bong-da/lich-thi-dau-bong-da-hom-nay-moi-nhat-c48a364371.html",
   "matches": [
     {
@@ -29,11 +29,11 @@
       "isHot": true
     },
     {
-      "id": "24H_70d1c9547e",
+      "id": "24H_7839ce2184",
       "leagueCode": "EPL",
       "leagueLabel": "NHA",
-      "homeTeam": "Leeds United",
-      "awayTeam": "Fulham",
+      "homeTeam": "Manchester City",
+      "awayTeam": "Hull City",
       "kickoffMillis": 1797692400000,
       "channel": "FPT Play",
       "status": "SCHEDULED",
@@ -42,11 +42,11 @@
       "isHot": true
     },
     {
-      "id": "24H_7839ce2184",
+      "id": "24H_70d1c9547e",
       "leagueCode": "EPL",
       "leagueLabel": "NHA",
-      "homeTeam": "Manchester City",
-      "awayTeam": "Hull City",
+      "homeTeam": "Leeds United",
+      "awayTeam": "Fulham",
       "kickoffMillis": 1797692400000,
       "channel": "FPT Play",
       "status": "SCHEDULED",
