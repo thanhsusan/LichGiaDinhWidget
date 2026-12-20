@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-20 04:11:08 +0700",
+  "updatedAt": "2026-12-20 07:51:53 +0700",
   "source": "https://www.24h.com.vn/bong-da/lich-thi-dau-bong-da-hom-nay-moi-nhat-c48a364371.html",
   "matches": [
     {
@@ -16,11 +16,11 @@
       "isHot": true
     },
     {
-      "id": "24H_a312547bd0",
+      "id": "24H_cf8326f13f",
       "leagueCode": "EPL",
       "leagueLabel": "NHA",
-      "homeTeam": "Brighton & Hove Albion",
-      "awayTeam": "Ipswich Town",
+      "homeTeam": "Sunderland",
+      "awayTeam": "Crystal Palace",
       "kickoffMillis": 1797775200000,
       "channel": "FPT Play",
       "status": "SCHEDULED",
@@ -42,11 +42,11 @@
       "isHot": true
     },
     {
-      "id": "24H_cf8326f13f",
+      "id": "24H_a312547bd0",
       "leagueCode": "EPL",
       "leagueLabel": "NHA",
-      "homeTeam": "Sunderland",
-      "awayTeam": "Crystal Palace",
+      "homeTeam": "Brighton & Hove Albion",
+      "awayTeam": "Ipswich Town",
       "kickoffMillis": 1797775200000,
       "channel": "FPT Play",
       "status": "SCHEDULED",
