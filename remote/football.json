@@ -1,7 +1,20 @@
 {
-  "updatedAt": "2026-12-20 14:57:51 +0700",
+  "updatedAt": "2026-12-20 21:25:04 +0700",
   "source": "https://www.24h.com.vn/bong-da/lich-thi-dau-bong-da-hom-nay-moi-nhat-c48a364371.html",
   "matches": [
+    {
+      "id": "24H_d4bbda1dc4",
+      "leagueCode": "EPL",
+      "leagueLabel": "NHA",
+      "homeTeam": "Arsenal",
+      "awayTeam": "Manchester United",
+      "kickoffMillis": 1797784200000,
+      "channel": "FPT Play",
+      "status": "SCHEDULED",
+      "scoreText": "",
+      "priorityRank": 3,
+      "isHot": true
+    },
     {
       "id": "24H_31b5e6a0f3",
       "leagueCode": "VLEAGUE",
@@ -10,8 +23,8 @@
       "awayTeam": "Sông Lam Nghệ An",
       "kickoffMillis": 1797764400000,
       "channel": "FPT Play, TV360",
-      "status": "SCHEDULED",
-      "scoreText": "",
+      "status": "FINISHED",
+      "scoreText": "1-1",
       "priorityRank": 2,
       "isHot": true
     },
@@ -23,8 +36,8 @@
       "awayTeam": "Crystal Palace",
       "kickoffMillis": 1797775200000,
       "channel": "FPT Play",
-      "status": "SCHEDULED",
-      "scoreText": "",
+      "status": "FINISHED",
+      "scoreText": "0-1",
       "priorityRank": 3,
       "isHot": true
     },
@@ -36,8 +49,8 @@
       "awayTeam": "Everton",
       "kickoffMillis": 1797775200000,
       "channel": "FPT Play",
-      "status": "SCHEDULED",
-      "scoreText": "",
+      "status": "FINISHED",
+      "scoreText": "0-0",
       "priorityRank": 3,
       "isHot": true
     },
@@ -49,21 +62,8 @@
       "awayTeam": "Ipswich Town",
       "kickoffMillis": 1797775200000,
       "channel": "FPT Play",
-      "status": "SCHEDULED",
-      "scoreText": "",
-      "priorityRank": 3,
-      "isHot": true
-    },
-    {
-      "id": "24H_d4bbda1dc4",
-      "leagueCode": "EPL",
-      "leagueLabel": "NHA",
-      "homeTeam": "Arsenal",
-      "awayTeam": "Manchester United",
-      "kickoffMillis": 1797784200000,
-      "channel": "FPT Play",
-      "status": "SCHEDULED",
-      "scoreText": "",
+      "status": "FINISHED",
+      "scoreText": "0-0",
       "priorityRank": 3,
       "isHot": true
     },
