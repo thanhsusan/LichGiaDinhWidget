@@ -1,7 +1,33 @@
 {
-  "updatedAt": "2026-12-21 21:58:13 +0700",
+  "updatedAt": "2026-12-22 13:36:15 +0700",
   "source": "https://www.24h.com.vn/bong-da/lich-thi-dau-bong-da-hom-nay-moi-nhat-c48a364371.html",
   "matches": [
+    {
+      "id": "24H_beb195cd4a",
+      "leagueCode": "VLEAGUE",
+      "leagueLabel": "V-League",
+      "homeTeam": "Hoàng Anh Gia Lai",
+      "awayTeam": "Hồng Lĩnh Hà Tĩnh",
+      "kickoffMillis": 1797933600000,
+      "channel": "FPT Play, TV360",
+      "status": "SCHEDULED",
+      "scoreText": "",
+      "priorityRank": 2,
+      "isHot": true
+    },
+    {
+      "id": "24H_a48b14e267",
+      "leagueCode": "VLEAGUE",
+      "leagueLabel": "V-League",
+      "homeTeam": "Ninh Bình",
+      "awayTeam": "Thể Công - Viettel",
+      "kickoffMillis": 1797937200000,
+      "channel": "FPT Play, VTV6, TV360",
+      "status": "SCHEDULED",
+      "scoreText": "",
+      "priorityRank": 2,
+      "isHot": true
+    },
     {
       "id": "24H_31c84e59f4",
       "leagueCode": "EPL",
@@ -10,61 +36,9 @@
       "awayTeam": "Aston Villa",
       "kickoffMillis": 1797883200000,
       "channel": "FPT Play",
-      "status": "SCHEDULED",
-      "scoreText": "",
+      "status": "FINISHED",
+      "scoreText": "0-2",
       "priorityRank": 3,
-      "isHot": true
-    },
-    {
-      "id": "24H_9c97514fba",
-      "leagueCode": "VLEAGUE",
-      "leagueLabel": "V-League",
-      "homeTeam": "Hà Nội",
-      "awayTeam": "Thép Xanh Nam Định",
-      "kickoffMillis": 1797855300000,
-      "channel": "FPT Play, TV360",
-      "status": "FINISHED",
-      "scoreText": "1-3",
-      "priorityRank": 2,
-      "isHot": true
-    },
-    {
-      "id": "24H_869d9afe51",
-      "leagueCode": "VLEAGUE",
-      "leagueLabel": "V-League",
-      "homeTeam": "SHB Đà Nẵng",
-      "awayTeam": "Công An Hà Nội",
-      "kickoffMillis": 1797850800000,
-      "channel": "FPT Play, TV360",
-      "status": "FINISHED",
-      "scoreText": "2-3",
-      "priorityRank": 2,
-      "isHot": true
-    },
-    {
-      "id": "24H_7c81af0b8a",
-      "leagueCode": "VLEAGUE",
-      "leagueLabel": "V-League",
-      "homeTeam": "Hải Phòng",
-      "awayTeam": "Công An TP Hồ Chí Minh",
-      "kickoffMillis": 1797850800000,
-      "channel": "FPT Play, VTV6, TV360",
-      "status": "FINISHED",
-      "scoreText": "1-3",
-      "priorityRank": 2,
-      "isHot": true
-    },
-    {
-      "id": "24H_c107d43d73",
-      "leagueCode": "VLEAGUE",
-      "leagueLabel": "V-League",
-      "homeTeam": "Bắc Ninh",
-      "awayTeam": "Đông Á Thanh Hóa",
-      "kickoffMillis": 1797850800000,
-      "channel": "FPT Play, TV360",
-      "status": "FINISHED",
-      "scoreText": "0-1",
-      "priorityRank": 2,
       "isHot": true
     }
   ]
