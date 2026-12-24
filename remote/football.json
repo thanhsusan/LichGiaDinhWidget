@@ -1,5 +1,32 @@
 {
-  "updatedAt": "2026-12-24 07:12:28 +0700",
+  "updatedAt": "2026-12-24 15:44:54 +0700",
   "source": "https://www.24h.com.vn/bong-da/lich-thi-dau-bong-da-hom-nay-moi-nhat-c48a364371.html",
-  "matches": []
+  "matches": [
+    {
+      "id": "24H_15a13294c8",
+      "leagueCode": "VN_TEAM",
+      "leagueLabel": "U23 VN",
+      "homeTeam": "U23 Nữ Việt Nam",
+      "awayTeam": "U18 Nữ Quảng Châu",
+      "kickoffMillis": 1798095600000,
+      "channel": "",
+      "status": "SCHEDULED",
+      "scoreText": "",
+      "priorityRank": 1,
+      "isHot": true
+    },
+    {
+      "id": "24H_5f2e10b2d0",
+      "leagueCode": "VLEAGUE",
+      "leagueLabel": "V-League",
+      "homeTeam": "Công An Hà Nội",
+      "awayTeam": "Bắc Ninh",
+      "kickoffMillis": 1798200900000,
+      "channel": "FPT Play, TV360",
+      "status": "SCHEDULED",
+      "scoreText": "",
+      "priorityRank": 2,
+      "isHot": true
+    }
+  ]
 }
