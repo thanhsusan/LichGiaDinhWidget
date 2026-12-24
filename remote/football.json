@@ -1,20 +1,7 @@
 {
-  "updatedAt": "2026-12-24 15:44:54 +0700",
+  "updatedAt": "2026-12-25 00:13:05 +0700",
   "source": "https://www.24h.com.vn/bong-da/lich-thi-dau-bong-da-hom-nay-moi-nhat-c48a364371.html",
   "matches": [
-    {
-      "id": "24H_15a13294c8",
-      "leagueCode": "VN_TEAM",
-      "leagueLabel": "U23 VN",
-      "homeTeam": "U23 Nữ Việt Nam",
-      "awayTeam": "U18 Nữ Quảng Châu",
-      "kickoffMillis": 1798095600000,
-      "channel": "",
-      "status": "SCHEDULED",
-      "scoreText": "",
-      "priorityRank": 1,
-      "isHot": true
-    },
     {
       "id": "24H_5f2e10b2d0",
       "leagueCode": "VLEAGUE",
@@ -26,6 +13,84 @@
       "status": "SCHEDULED",
       "scoreText": "",
       "priorityRank": 2,
+      "isHot": true
+    },
+    {
+      "id": "24H_f27cdf7cce",
+      "leagueCode": "VLEAGUE",
+      "leagueLabel": "V-League",
+      "homeTeam": "Công An TP Hồ Chí Minh",
+      "awayTeam": "Thành Phố Đồng Nai",
+      "kickoffMillis": 1798287300000,
+      "channel": "FPT Play, VTV6, TV360",
+      "status": "SCHEDULED",
+      "scoreText": "",
+      "priorityRank": 2,
+      "isHot": true
+    },
+    {
+      "id": "24H_726386a5a9",
+      "leagueCode": "EPL",
+      "leagueLabel": "NHA",
+      "homeTeam": "Aston Villa",
+      "awayTeam": "Leeds United",
+      "kickoffMillis": 1798288200000,
+      "channel": "FPT Play",
+      "status": "SCHEDULED",
+      "scoreText": "",
+      "priorityRank": 3,
+      "isHot": true
+    },
+    {
+      "id": "24H_a1619af706",
+      "leagueCode": "EPL",
+      "leagueLabel": "NHA",
+      "homeTeam": "Everton",
+      "awayTeam": "Sunderland",
+      "kickoffMillis": 1798297200000,
+      "channel": "FPT Play",
+      "status": "SCHEDULED",
+      "scoreText": "",
+      "priorityRank": 3,
+      "isHot": true
+    },
+    {
+      "id": "24H_9c2606cfe4",
+      "leagueCode": "EPL",
+      "leagueLabel": "NHA",
+      "homeTeam": "Fulham",
+      "awayTeam": "Brighton & Hove Albion",
+      "kickoffMillis": 1798297200000,
+      "channel": "FPT Play",
+      "status": "SCHEDULED",
+      "scoreText": "",
+      "priorityRank": 3,
+      "isHot": true
+    },
+    {
+      "id": "24H_4c2c445e10",
+      "leagueCode": "EPL",
+      "leagueLabel": "NHA",
+      "homeTeam": "Ipswich Town",
+      "awayTeam": "Brentford",
+      "kickoffMillis": 1798297200000,
+      "channel": "FPT Play",
+      "status": "SCHEDULED",
+      "scoreText": "",
+      "priorityRank": 3,
+      "isHot": true
+    },
+    {
+      "id": "24H_7729cdb450",
+      "leagueCode": "EPL",
+      "leagueLabel": "NHA",
+      "homeTeam": "Tottenham Hotspur",
+      "awayTeam": "Bournemouth",
+      "kickoffMillis": 1798297200000,
+      "channel": "FPT Play",
+      "status": "SCHEDULED",
+      "scoreText": "",
+      "priorityRank": 3,
       "isHot": true
     }
   ]
