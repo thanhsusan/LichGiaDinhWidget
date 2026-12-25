@@ -1,20 +1,7 @@
 {
-  "updatedAt": "2026-12-25 12:48:46 +0700",
+  "updatedAt": "2026-12-25 20:34:27 +0700",
   "source": "https://www.24h.com.vn/bong-da/lich-thi-dau-bong-da-hom-nay-moi-nhat-c48a364371.html",
   "matches": [
-    {
-      "id": "24H_5f2e10b2d0",
-      "leagueCode": "VLEAGUE",
-      "leagueLabel": "V-League",
-      "homeTeam": "Công An Hà Nội",
-      "awayTeam": "Bắc Ninh",
-      "kickoffMillis": 1798200900000,
-      "channel": "FPT Play, TV360",
-      "status": "SCHEDULED",
-      "scoreText": "",
-      "priorityRank": 2,
-      "isHot": true
-    },
     {
       "id": "24H_f27cdf7cce",
       "leagueCode": "VLEAGUE",
@@ -91,6 +78,19 @@
       "status": "SCHEDULED",
       "scoreText": "",
       "priorityRank": 3,
+      "isHot": true
+    },
+    {
+      "id": "24H_5f2e10b2d0",
+      "leagueCode": "VLEAGUE",
+      "leagueLabel": "V-League",
+      "homeTeam": "Công An Hà Nội",
+      "awayTeam": "Bắc Ninh",
+      "kickoffMillis": 1798200900000,
+      "channel": "FPT Play, TV360",
+      "status": "FINISHED",
+      "scoreText": "4-1",
+      "priorityRank": 2,
       "isHot": true
     }
   ]
