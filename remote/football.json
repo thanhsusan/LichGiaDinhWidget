@@ -1,7 +1,20 @@
 {
-  "updatedAt": "2026-12-25 20:34:27 +0700",
+  "updatedAt": "2026-12-26 02:45:08 +0700",
   "source": "https://www.24h.com.vn/bong-da/lich-thi-dau-bong-da-hom-nay-moi-nhat-c48a364371.html",
   "matches": [
+    {
+      "id": "24H_e37f6e0971",
+      "leagueCode": "VN_TEAM",
+      "leagueLabel": "U23 VN",
+      "homeTeam": "U23 nữ Việt Nam",
+      "awayTeam": "Nữ Tam Thủy (Trung Quốc)",
+      "kickoffMillis": 1798268400000,
+      "channel": "",
+      "status": "SCHEDULED",
+      "scoreText": "",
+      "priorityRank": 1,
+      "isHot": true
+    },
     {
       "id": "24H_f27cdf7cce",
       "leagueCode": "VLEAGUE",
@@ -81,16 +94,29 @@
       "isHot": true
     },
     {
-      "id": "24H_5f2e10b2d0",
-      "leagueCode": "VLEAGUE",
-      "leagueLabel": "V-League",
-      "homeTeam": "Công An Hà Nội",
-      "awayTeam": "Bắc Ninh",
-      "kickoffMillis": 1798200900000,
-      "channel": "FPT Play, TV360",
-      "status": "FINISHED",
-      "scoreText": "4-1",
-      "priorityRank": 2,
+      "id": "24H_f0cb356e46",
+      "leagueCode": "EPL",
+      "leagueLabel": "NHA",
+      "homeTeam": "Hull City",
+      "awayTeam": "Liverpool",
+      "kickoffMillis": 1798306200000,
+      "channel": "FPT Play",
+      "status": "SCHEDULED",
+      "scoreText": "",
+      "priorityRank": 3,
+      "isHot": true
+    },
+    {
+      "id": "24H_bf4c9093e4",
+      "leagueCode": "EPL",
+      "leagueLabel": "NHA",
+      "homeTeam": "Newcastle United",
+      "awayTeam": "Manchester City",
+      "kickoffMillis": 1798315200000,
+      "channel": "FPT Play",
+      "status": "SCHEDULED",
+      "scoreText": "",
+      "priorityRank": 3,
       "isHot": true
     }
   ]
