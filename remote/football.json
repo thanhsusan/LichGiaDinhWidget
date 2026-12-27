@@ -1,33 +1,7 @@
 {
-  "updatedAt": "2026-12-27 20:01:57 +0700",
+  "updatedAt": "2026-12-28 06:44:34 +0700",
   "source": "https://www.24h.com.vn/bong-da/lich-thi-dau-bong-da-hom-nay-moi-nhat-c48a364371.html",
   "matches": [
-    {
-      "id": "24H_828381ca4c",
-      "leagueCode": "EPL",
-      "leagueLabel": "NHA",
-      "homeTeam": "Coventry City",
-      "awayTeam": "Chelsea",
-      "kickoffMillis": 1798380000000,
-      "channel": "FPT Play",
-      "status": "SCHEDULED",
-      "scoreText": "",
-      "priorityRank": 3,
-      "isHot": true
-    },
-    {
-      "id": "24H_0c9ef1d308",
-      "leagueCode": "EPL",
-      "leagueLabel": "NHA",
-      "homeTeam": "Manchester United",
-      "awayTeam": "Nottingham Forest",
-      "kickoffMillis": 1798389000000,
-      "channel": "FPT Play",
-      "status": "SCHEDULED",
-      "scoreText": "",
-      "priorityRank": 3,
-      "isHot": true
-    },
     {
       "id": "24H_0a91a9e0f7",
       "leagueCode": "EPL",
@@ -35,32 +9,6 @@
       "homeTeam": "Crystal Palace",
       "awayTeam": "Arsenal",
       "kickoffMillis": 1798398000000,
-      "channel": "FPT Play",
-      "status": "SCHEDULED",
-      "scoreText": "",
-      "priorityRank": 3,
-      "isHot": true
-    },
-    {
-      "id": "24H_bf4c9093e4",
-      "leagueCode": "EPL",
-      "leagueLabel": "NHA",
-      "homeTeam": "Newcastle United",
-      "awayTeam": "Manchester City",
-      "kickoffMillis": 1798315200000,
-      "channel": "FPT Play",
-      "status": "FINISHED",
-      "scoreText": "1-2",
-      "priorityRank": 3,
-      "isHot": true
-    },
-    {
-      "id": "24H_f0cb356e46",
-      "leagueCode": "EPL",
-      "leagueLabel": "NHA",
-      "homeTeam": "Hull City",
-      "awayTeam": "Liverpool",
-      "kickoffMillis": 1798306200000,
       "channel": "FPT Play",
       "status": "FINISHED",
       "scoreText": "1-1",
