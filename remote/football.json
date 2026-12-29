@@ -1,17 +1,43 @@
 {
-  "updatedAt": "2026-12-28 23:24:59 +0700",
+  "updatedAt": "2026-12-29 08:46:50 +0700",
   "source": "https://www.24h.com.vn/bong-da/lich-thi-dau-bong-da-hom-nay-moi-nhat-c48a364371.html",
   "matches": [
     {
-      "id": "24H_0a91a9e0f7",
+      "id": "24H_9b2f562c67",
       "leagueCode": "EPL",
       "leagueLabel": "NHA",
-      "homeTeam": "Crystal Palace",
-      "awayTeam": "Arsenal",
-      "kickoffMillis": 1798398000000,
+      "homeTeam": "Hull City",
+      "awayTeam": "Leeds United",
+      "kickoffMillis": 1798572600000,
       "channel": "FPT Play",
-      "status": "FINISHED",
-      "scoreText": "1-1",
+      "status": "SCHEDULED",
+      "scoreText": "",
+      "priorityRank": 3,
+      "isHot": true
+    },
+    {
+      "id": "24H_9c924709fc",
+      "leagueCode": "EPL",
+      "leagueLabel": "NHA",
+      "homeTeam": "Tottenham Hotspur",
+      "awayTeam": "Brighton & Hove Albion",
+      "kickoffMillis": 1798572600000,
+      "channel": "FPT Play",
+      "status": "SCHEDULED",
+      "scoreText": "",
+      "priorityRank": 3,
+      "isHot": true
+    },
+    {
+      "id": "24H_db7cf822f7",
+      "leagueCode": "EPL",
+      "leagueLabel": "NHA",
+      "homeTeam": "Everton",
+      "awayTeam": "Manchester City",
+      "kickoffMillis": 1798575300000,
+      "channel": "FPT Play",
+      "status": "SCHEDULED",
+      "scoreText": "",
       "priorityRank": 3,
       "isHot": true
     }
