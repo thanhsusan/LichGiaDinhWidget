@@ -1,46 +1,7 @@
 {
-  "updatedAt": "2026-12-30 00:55:02 +0700",
+  "updatedAt": "2026-12-30 06:28:33 +0700",
   "source": "https://www.24h.com.vn/bong-da/lich-thi-dau-bong-da-hom-nay-moi-nhat-c48a364371.html",
   "matches": [
-    {
-      "id": "24H_9b2f562c67",
-      "leagueCode": "EPL",
-      "leagueLabel": "NHA",
-      "homeTeam": "Hull City",
-      "awayTeam": "Leeds United",
-      "kickoffMillis": 1798572600000,
-      "channel": "FPT Play",
-      "status": "SCHEDULED",
-      "scoreText": "",
-      "priorityRank": 3,
-      "isHot": true
-    },
-    {
-      "id": "24H_9c924709fc",
-      "leagueCode": "EPL",
-      "leagueLabel": "NHA",
-      "homeTeam": "Tottenham Hotspur",
-      "awayTeam": "Brighton & Hove Albion",
-      "kickoffMillis": 1798572600000,
-      "channel": "FPT Play",
-      "status": "SCHEDULED",
-      "scoreText": "",
-      "priorityRank": 3,
-      "isHot": true
-    },
-    {
-      "id": "24H_db7cf822f7",
-      "leagueCode": "EPL",
-      "leagueLabel": "NHA",
-      "homeTeam": "Everton",
-      "awayTeam": "Manchester City",
-      "kickoffMillis": 1798575300000,
-      "channel": "FPT Play",
-      "status": "SCHEDULED",
-      "scoreText": "",
-      "priorityRank": 3,
-      "isHot": true
-    },
     {
       "id": "24H_66d0eb62a3",
       "leagueCode": "EPL",
@@ -129,6 +90,45 @@
       "channel": "FPT Play",
       "status": "SCHEDULED",
       "scoreText": "",
+      "priorityRank": 3,
+      "isHot": true
+    },
+    {
+      "id": "24H_db7cf822f7",
+      "leagueCode": "EPL",
+      "leagueLabel": "NHA",
+      "homeTeam": "Everton",
+      "awayTeam": "Manchester City",
+      "kickoffMillis": 1798575300000,
+      "channel": "FPT Play",
+      "status": "FINISHED",
+      "scoreText": "0-0",
+      "priorityRank": 3,
+      "isHot": true
+    },
+    {
+      "id": "24H_9b2f562c67",
+      "leagueCode": "EPL",
+      "leagueLabel": "NHA",
+      "homeTeam": "Hull City",
+      "awayTeam": "Leeds United",
+      "kickoffMillis": 1798572600000,
+      "channel": "FPT Play",
+      "status": "FINISHED",
+      "scoreText": "0-5",
+      "priorityRank": 3,
+      "isHot": true
+    },
+    {
+      "id": "24H_9c924709fc",
+      "leagueCode": "EPL",
+      "leagueLabel": "NHA",
+      "homeTeam": "Tottenham Hotspur",
+      "awayTeam": "Brighton & Hove Albion",
+      "kickoffMillis": 1798572600000,
+      "channel": "FPT Play",
+      "status": "FINISHED",
+      "scoreText": "1-1",
       "priorityRank": 3,
       "isHot": true
     }
