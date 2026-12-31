@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-31 03:44:32 +0700",
+  "updatedAt": "2026-12-31 09:32:47 +0700",
   "source": "https://www.24h.com.vn/bong-da/lich-thi-dau-bong-da-hom-nay-moi-nhat-c48a364371.html",
   "matches": [
     {
@@ -11,7 +11,7 @@
       "kickoffMillis": 1798661700000,
       "channel": "FPT Play",
       "status": "FINISHED",
-      "scoreText": "1-0",
+      "scoreText": "2-5",
       "priorityRank": 3,
       "isHot": true
     },
@@ -24,7 +24,7 @@
       "kickoffMillis": 1798661700000,
       "channel": "FPT Play",
       "status": "FINISHED",
-      "scoreText": "0-0",
+      "scoreText": "0-4",
       "priorityRank": 3,
       "isHot": true
     },
@@ -37,7 +37,7 @@
       "kickoffMillis": 1798659000000,
       "channel": "FPT Play",
       "status": "FINISHED",
-      "scoreText": "1-2",
+      "scoreText": "1-3",
       "priorityRank": 3,
       "isHot": true
     },
@@ -50,7 +50,7 @@
       "kickoffMillis": 1798659000000,
       "channel": "FPT Play",
       "status": "FINISHED",
-      "scoreText": "0-0",
+      "scoreText": "0-2",
       "priorityRank": 3,
       "isHot": true
     },
@@ -76,7 +76,7 @@
       "kickoffMillis": 1798659000000,
       "channel": "FPT Play",
       "status": "FINISHED",
-      "scoreText": "1-0",
+      "scoreText": "2-0",
       "priorityRank": 3,
       "isHot": true
     },
@@ -89,7 +89,7 @@
       "kickoffMillis": 1798659000000,
       "channel": "FPT Play",
       "status": "FINISHED",
-      "scoreText": "2-1",
+      "scoreText": "2-2",
       "priorityRank": 3,
       "isHot": true
     }
