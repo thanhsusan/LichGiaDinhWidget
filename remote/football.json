@@ -1,20 +1,7 @@
 {
-  "updatedAt": "2027-01-01 19:39:59 +0700",
+  "updatedAt": "2027-01-02 04:16:51 +0700",
   "source": "https://www.24h.com.vn/bong-da/lich-thi-dau-bong-da-hom-nay-moi-nhat-c48a364371.html",
   "matches": [
-    {
-      "id": "24H_cba7404c31",
-      "leagueCode": "EPL",
-      "leagueLabel": "NHA",
-      "homeTeam": "Leeds United",
-      "awayTeam": "Everton",
-      "kickoffMillis": 1798833600000,
-      "channel": "FPT Play",
-      "status": "SCHEDULED",
-      "scoreText": "",
-      "priorityRank": 3,
-      "isHot": true
-    },
     {
       "id": "24H_9a62ee4bec",
       "leagueCode": "EPL",
@@ -90,6 +77,32 @@
       "channel": "FPT Play",
       "status": "SCHEDULED",
       "scoreText": "",
+      "priorityRank": 3,
+      "isHot": true
+    },
+    {
+      "id": "24H_33192f0815",
+      "leagueCode": "EPL",
+      "leagueLabel": "NHA",
+      "homeTeam": "Bournemouth",
+      "awayTeam": "Aston Villa",
+      "kickoffMillis": 1798911000000,
+      "channel": "FPT Play",
+      "status": "SCHEDULED",
+      "scoreText": "",
+      "priorityRank": 3,
+      "isHot": true
+    },
+    {
+      "id": "24H_cba7404c31",
+      "leagueCode": "EPL",
+      "leagueLabel": "NHA",
+      "homeTeam": "Leeds United",
+      "awayTeam": "Everton",
+      "kickoffMillis": 1798833600000,
+      "channel": "FPT Play",
+      "status": "FINISHED",
+      "scoreText": "3-0",
       "priorityRank": 3,
       "isHot": true
     }
