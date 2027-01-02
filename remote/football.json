@@ -1,7 +1,46 @@
 {
-  "updatedAt": "2027-01-02 04:16:51 +0700",
+  "updatedAt": "2027-01-02 09:39:23 +0700",
   "source": "https://www.24h.com.vn/bong-da/lich-thi-dau-bong-da-hom-nay-moi-nhat-c48a364371.html",
   "matches": [
+    {
+      "id": "24H_9ffe7e7523",
+      "leagueCode": "VLEAGUE",
+      "leagueLabel": "Cúp QG",
+      "homeTeam": "Thép Xanh Nam Định",
+      "awayTeam": "Xuân Thiện Phú Thọ",
+      "kickoffMillis": 1798887600000,
+      "channel": "FPT Play, TV360",
+      "status": "SCHEDULED",
+      "scoreText": "",
+      "priorityRank": 2,
+      "isHot": true
+    },
+    {
+      "id": "24H_db99e7d107",
+      "leagueCode": "VLEAGUE",
+      "leagueLabel": "Cúp QG",
+      "homeTeam": "Bắc Ninh",
+      "awayTeam": "ĐH Văn Hiến",
+      "kickoffMillis": 1798887600000,
+      "channel": "FPT Play, TV360",
+      "status": "SCHEDULED",
+      "scoreText": "",
+      "priorityRank": 2,
+      "isHot": true
+    },
+    {
+      "id": "24H_6324f245f4",
+      "leagueCode": "VLEAGUE",
+      "leagueLabel": "Cúp QG",
+      "homeTeam": "Sông Lam Nghệ An",
+      "awayTeam": "Công An Nhân Dân",
+      "kickoffMillis": 1798887600000,
+      "channel": "FPT Play, TV360",
+      "status": "SCHEDULED",
+      "scoreText": "",
+      "priorityRank": 2,
+      "isHot": true
+    },
     {
       "id": "24H_9a62ee4bec",
       "leagueCode": "EPL",
@@ -102,7 +141,7 @@
       "kickoffMillis": 1798833600000,
       "channel": "FPT Play",
       "status": "FINISHED",
-      "scoreText": "3-0",
+      "scoreText": "3-1",
       "priorityRank": 3,
       "isHot": true
     }
